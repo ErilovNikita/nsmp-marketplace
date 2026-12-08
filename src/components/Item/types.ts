@@ -3,6 +3,7 @@ export interface ItemProps {
     id: string;
     summary?: string;
     description?: string;
+    modules?: string[];
     author?: string;
     repository?: string;
     license?: string;

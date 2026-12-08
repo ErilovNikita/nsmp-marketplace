@@ -1,5 +1,6 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
+import { checkModule } from './nsmp'
 
 const types = {
   application: ItemType.Application,
@@ -28,6 +29,7 @@ interface CatalogItem {
   type: keyof typeof types
   summary?: string
   description?: string
+  modules?: string[]
   author?: string
   repository?: string
   license?: string
@@ -45,7 +47,7 @@ interface Catalog {
   items: CatalogItem[]
 }
 
-export async function loadCatalog(): Promise<ItemProps[]> {
+export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
   const response = await fetch(`${import.meta.env.BASE_URL}catalog.json`, { cache: 'no-cache' })
   if (!response.ok) throw new Error(`Не удалось загрузить каталог (HTTP ${response.status})`)
 
@@ -54,7 +56,7 @@ export async function loadCatalog(): Promise<ItemProps[]> {
     throw new Error('Неподдерживаемый формат каталога')
   }
 
-  return catalog.items.map(item => {
+  return Promise.all(catalog.items.map(async item => {
     if (!Object.hasOwn(types, item.type)
       || (item.tags ?? []).some(tag => !Object.hasOwn(tags, tag))
       || (item.installation && !Object.hasOwn(installationModes, item.installation.mode))) {
@@ -64,6 +66,8 @@ export async function loadCatalog(): Promise<ItemProps[]> {
     return {
       id: item.id,
       name: item.name,
+      modules: item.modules,
+      installed: buildIn && item.modules?.length ? await checkModule(item.modules) : false,
       summary: item.summary,
       description: item.description,
       author: item.author,
@@ -76,5 +80,5 @@ export async function loadCatalog(): Promise<ItemProps[]> {
       installType: item.installation ? installationModes[item.installation.mode] : undefined,
       installManual: item.installation?.instructions,
     }
-  })
+  }))
 }

@@ -3,6 +3,8 @@ schemaVersion: 1
 id: nsmp-openapi
 type: module
 name: OpenApiCollector
+modules:
+  - openApiCollector
 
 summary: Генерация OpenAPI-документации для Groovy-модулей Naumen Service Desk.
 description: |

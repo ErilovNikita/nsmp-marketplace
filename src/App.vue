@@ -35,7 +35,7 @@ async function refreshCatalog() {
   loading.value = true
   error.value = ''
   try {
-    all.value = await loadCatalog()
+    all.value = await loadCatalog(buildIn.value)
     tabs.value.overview!.badge = all.value.length
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Не удалось загрузить каталог'
@@ -50,7 +50,7 @@ onMounted(async () => {
   openNotification({
     title: 'Информация',
     description: 'Приложение запущено в режиме ' + (buildIn.value ? 'встроенного приложения' : 'внешнего приложения'),
-    type: buildIn.value ? 'info' : 'warning',
+    type: buildIn.value ? 'success' : 'warning',
     expandedByDefault: true,
   })
 })

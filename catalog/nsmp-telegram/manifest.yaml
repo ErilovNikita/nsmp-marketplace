@@ -3,6 +3,10 @@ schemaVersion: 1
 id: nsmp-telegram
 type: module
 name: NSMP Telegram
+modules:
+  - telegramConnector
+  - telegramController
+
 
 summary: Интеграция Telegram Bot API с Naumen Service Desk.
 description: |

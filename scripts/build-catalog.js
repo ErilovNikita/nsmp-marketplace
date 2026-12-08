@@ -26,7 +26,7 @@ function validate(item) {
       throw new Error(`${field} должен быть непустой строкой`)
     }
   }
-  for (const field of ['tags', 'features']) {
+  for (const field of ['tags', 'features', 'modules']) {
     if (item[field] !== undefined && (!Array.isArray(item[field]) || !item[field].every(isText))) {
       throw new Error(`${field} должен быть массивом непустых строк`)
     }
