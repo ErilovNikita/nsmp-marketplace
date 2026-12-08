@@ -1,0 +1,80 @@
+import type { ItemProps } from '../components/Item/types'
+import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
+
+const types = {
+  application: ItemType.Application,
+  module: ItemType.Module,
+  script: ItemType.ScriptCustomization,
+  theme: ItemType.Theme,
+}
+
+const tags = {
+  integration: ItemTag.Integration,
+  analytics: ItemTag.Analytics,
+  automation: ItemTag.Automation,
+  security: ItemTag.Security,
+  infrastructure: ItemTag.Infrastructure,
+  interface: ItemTag.Interface,
+}
+
+const installationModes = {
+  auto: ItemInstallType.Auto,
+  manual: ItemInstallType.Manual,
+}
+
+interface CatalogItem {
+  id: string
+  name: string
+  type: keyof typeof types
+  summary?: string
+  description?: string
+  author?: string
+  repository?: string
+  license?: string
+  version?: string
+  tags?: (keyof typeof tags)[]
+  features?: string[]
+  installation?: {
+    mode: keyof typeof installationModes
+    instructions?: string
+  }
+}
+
+interface Catalog {
+  schemaVersion: number
+  items: CatalogItem[]
+}
+
+export async function loadCatalog(): Promise<ItemProps[]> {
+  const response = await fetch(`${import.meta.env.BASE_URL}catalog.json`, { cache: 'no-cache' })
+  if (!response.ok) throw new Error(`Не удалось загрузить каталог (HTTP ${response.status})`)
+
+  const catalog: Catalog = await response.json()
+  if (catalog?.schemaVersion !== 1 || !Array.isArray(catalog.items)) {
+    throw new Error('Неподдерживаемый формат каталога')
+  }
+
+  return catalog.items.map(item => {
+    if (!Object.hasOwn(types, item.type)
+      || (item.tags ?? []).some(tag => !Object.hasOwn(tags, tag))
+      || (item.installation && !Object.hasOwn(installationModes, item.installation.mode))) {
+      throw new Error(`Некорректные значения в объекте каталога: ${item.id}`)
+    }
+
+    return {
+      id: item.id,
+      name: item.name,
+      summary: item.summary,
+      description: item.description,
+      author: item.author,
+      repository: item.repository,
+      license: item.license,
+      version: item.version,
+      features: item.features,
+      type: types[item.type],
+      tags: item.tags?.map(tag => tags[tag]),
+      installType: item.installation ? installationModes[item.installation.mode] : undefined,
+      installManual: item.installation?.instructions,
+    }
+  })
+}

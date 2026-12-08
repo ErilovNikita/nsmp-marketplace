@@ -1,0 +1,32 @@
+schemaVersion: 1
+
+id: sdkeyswork
+type: application
+name: KeysWork
+
+summary: Управление ключами доступа пользователей в Naumen Service Desk.
+description: |
+  Встроенное приложение для просмотра и администрирования AccessKey.
+  Позволяет работать с ключами отдельных пользователей или общим списком,
+  задавать описание и срок действия, управлять доступностью ключей.
+
+author: ErilovNikita
+
+repository: https://github.com/ErilovNikita/SDKeysWork
+license: MIT
+
+tags:
+  - integration
+  - interface
+  - security
+
+features:
+  - Поиск ключей по логину пользователя и значению
+  - Копирование ключей в буфер обмена
+  - Создание, включение, отключение и удаление ключей
+  - Просмотр дат создания, окончания действия и использования
+  - Настройка столбцов и скрытие значений ключей
+  - Разграничение доступа через настройки модуля
+
+installation:
+  mode: auto

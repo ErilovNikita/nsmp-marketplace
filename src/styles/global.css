@@ -1,0 +1,33 @@
+/* Center button icons without the library's baseline offset. */
+.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.ant-btn > .btn-icon,
+.ant-btn > svg,
+.ant-btn > img,
+.ant-btn > .ant-btn-icon {
+    flex-shrink: 0;
+    margin: 0 !important;
+}
+
+.ant-btn > .btn-icon,
+.ant-btn > .ant-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ant-btn > svg,
+.ant-btn > .btn-icon > svg,
+.ant-btn > .ant-btn-icon > svg {
+    display: block;
+    fill: currentColor;
+}
+
+.ant-btn.library-button-icon-only {
+    gap: 0;
+}

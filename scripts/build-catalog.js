@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseDocument } from 'yaml'
+
+const rootDir = fileURLToPath(new URL('../', import.meta.url))
+const types = ['application', 'module', 'script', 'theme']
+const tags = ['integration', 'analytics', 'automation', 'security', 'infrastructure', 'interface']
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isText = value => typeof value === 'string' && value.trim().length > 0
+
+function validate(item) {
+  if (!isObject(item)) throw new Error('манифест должен быть объектом')
+  if (item.schemaVersion !== 1) throw new Error('schemaVersion должен быть равен 1')
+  for (const field of ['id', 'name', 'type']) {
+    if (!isText(item[field])) throw new Error(`обязательное поле ${field} должно быть непустой строкой`)
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) {
+    throw new Error('id должен содержать строчные латинские буквы, цифры и разделяющие дефисы')
+  }
+  if (!types.includes(item.type)) throw new Error(`неизвестный type: ${item.type}`)
+  for (const field of ['summary', 'description', 'author', 'repository', 'license', 'version', 'category']) {
+    if (item[field] !== undefined && !isText(item[field])) {
+      throw new Error(`${field} должен быть непустой строкой`)
+    }
+  }
+  for (const field of ['tags', 'features']) {
+    if (item[field] !== undefined && (!Array.isArray(item[field]) || !item[field].every(isText))) {
+      throw new Error(`${field} должен быть массивом непустых строк`)
+    }
+  }
+  for (const tag of item.tags ?? []) {
+    if (!tags.includes(tag)) throw new Error(`неизвестный тег: ${tag}`)
+  }
+  if (item.installation !== undefined) {
+    if (!isObject(item.installation) || !['manual', 'auto'].includes(item.installation.mode)) {
+      throw new Error('installation.mode должен быть manual или auto')
+    }
+    if (item.installation.instructions !== undefined && !isText(item.installation.instructions)) {
+      throw new Error('installation.instructions должен быть непустой строкой')
+    }
+  }
+}
+
+async function findManifests(directory) {
+  const entries = await fs.readdir(directory, { withFileTypes: true })
+  const files = await Promise.all(entries.map(entry => {
+    const entryPath = path.join(directory, entry.name)
+    if (entry.isDirectory()) return findManifests(entryPath)
+    return entry.isFile() && /^manifest\.ya?ml$/.test(entry.name) ? [entryPath] : []
+  }))
+  return files.flat().sort()
+}
+
+export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
+  const files = await findManifests(directory)
+  if (!files.length) throw new Error(`В ${directory} не найдено манифестов`)
+
+  const items = []
+  const ids = new Set()
+  for (const file of files) {
+    try {
+      const document = parseDocument(await fs.readFile(file, 'utf8'))
+      if (document.errors.length) throw new Error(document.errors.map(error => error.message).join('\n'))
+      const item = document.toJS({ maxAliasCount: 100 })
+      validate(item)
+      if (ids.has(item.id)) throw new Error(`повторяющийся id: ${item.id}`)
+      ids.add(item.id)
+      const { schemaVersion, ...data } = item
+      items.push(data)
+    } catch (error) {
+      throw new Error(`${path.relative(rootDir, file)}: ${error.message}`)
+    }
+  }
+  return { schemaVersion: 1, items }
+}
+
+async function main() {
+  const catalog = await buildCatalog()
+  const output = path.join(rootDir, 'public', 'catalog.json')
+  await fs.mkdir(path.dirname(output), { recursive: true })
+  await fs.writeFile(output, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
+  console.log(`Собрано объектов: ${catalog.items.length}. Файл: public/catalog.json`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(error => {
+    console.error(`Ошибка сборки каталога: ${error.message}`)
+    process.exitCode = 1
+  })
+}

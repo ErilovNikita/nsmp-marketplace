@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { onMounted, ref } from "vue"
+import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
+import type { TabItem } from "@minitwiks/nsmp-vue-components"
+import { ItemComponent, type ItemProps } from "./components/Item"
+import { loadCatalog } from "./services/catalog"
+
+
+const tabs = ref<Record<string, TabItem>>({
+  overview: {
+    key: 'overview',
+    label: 'Каталог',
+    badge: 0,
+  },
+  // installed: {
+  //   key: 'installed',
+  //   label: 'Установлено',
+  //   badge: 0,
+  // },
+  // update: {
+  //   key: 'update',
+  //   label: 'Обновления',
+  //   badge: 0,
+  // },
+});
+
+const all = ref<ItemProps[]>([])
+const loading = ref(true)
+const error = ref('')
+
+async function refreshCatalog() {
+  loading.value = true
+  error.value = ''
+  try {
+    all.value = await loadCatalog()
+    tabs.value.overview!.badge = all.value.length
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Не удалось загрузить каталог'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(refreshCatalog)
+
+</script>
+
+<template>
+  <ConfigProvider>
+    <Tabs :items="Object.values(tabs)">
+      <template #overview>
+        <div class="section">
+          <p v-if="loading" role="status">Загрузка каталога…</p>
+          <div v-else-if="error" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
+          </div>
+          <p v-else-if="!all.length">В каталоге пока нет объектов.</p>
+          <a-row v-else class="item-list" :gutter="[16,16]">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in all" :key="item.id">
+              <ItemComponent v-bind="item" />
+            </a-col>
+          </a-row>
+        </div>
+      </template>
+      <template #installed>
+        <div class="section">История установленных объектов.</div>
+      </template>
+      <template #update>
+        <div class="section">Доступные обновления.</div>
+      </template>
+    </Tabs>
+  </ConfigProvider>
+</template>
+
+<style scoped>
+  .item-col {
+    display: flex;
+  }
+
+  .item-col > * {
+    width: 100%;
+  }
+
+  div.section {
+    padding: 15px;
+  }
+</style>

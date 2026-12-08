@@ -1,0 +1,31 @@
+{
+  "name": "nsmp-marketplace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode development",
+    "build": "npm run build:catalog && npm run pack:modules && vue-tsc -b && vite build",
+    "build:catalog": "node scripts/build-catalog.js",
+    "pack:modules": "node scripts/pack-modules.js",
+    "deploy": "node scripts/deploy.js",
+    "release": "npm run build && npm run deploy"
+  },
+  "dependencies": {
+    "@iframe-resizer/child": "5.5.8",
+    "@minitwiks/js-api": "^2.0.0",
+    "@minitwiks/nsmp-vue-components": "^1.1.11",
+    "ant-design-vue": "^4.2.6",
+    "nsmp-icons": "latest",
+    "vite-plugin-zip-pack": "^1.2.4",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.1",
+    "vue-tsc": "^2.1.10",
+    "yaml": "^2.9.1"
+  }
+}

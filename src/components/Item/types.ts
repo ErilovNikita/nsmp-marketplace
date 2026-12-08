@@ -1,0 +1,39 @@
+export interface ItemProps {
+    name: string;
+    id: string;
+    summary?: string;
+    description?: string;
+    author?: string;
+    repository?: string;
+    license?: string;
+    version?: string;
+    type?: ItemType;
+    tags?: ItemTag[];
+    features?: string[];
+    url?: string;
+    installType?: ItemInstallType;
+    installManual?: string;
+    installed?: boolean;
+    update?: boolean;
+}
+
+export enum ItemType {
+    Application = "Приложение",
+    Module = "Модуль",
+    ScriptCustomization = "Скрипт кастомизации",
+    Theme = "Тема"
+}
+
+export enum ItemTag {
+    Integration = "Интеграция",
+    Analytics = "Аналитика",
+    Automation = "Автоматизация",
+    Security = "Безопасность",
+    Infrastructure = "Инфраструктура",
+    Interface = "Интерфейс",
+}
+
+export enum ItemInstallType {
+    Manual = "Ручная установка",
+    Auto = "Автоматическая установка"
+}
