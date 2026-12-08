@@ -1,4 +1,4 @@
-name: Build
+name: Publish Marketplace
 
 on:
   push:
@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Marketplace
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -39,21 +40,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build GitHub Pages site
+      - name: Build Marketplace
         run: npm run build
 
-      - name: Upload GitHub Pages artifact
+      - name: Upload Marketplace site
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    name: Publish online catalog
     environment:
-      name: github-pages
+      name: marketplace
       url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Publish Marketplace to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
