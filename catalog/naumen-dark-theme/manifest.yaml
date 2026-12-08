@@ -1,0 +1,35 @@
+schemaVersion: 1
+
+id: naumen-dark-theme
+type: theme
+name: Naumen Dark Theme
+
+summary: Тёмная тема для Naumen Service Desk.
+description: |
+  Тёмное оформление интерфейса Naumen Service Desk с возможностью
+  активации в режиме администратора. Для исправления артефактов
+  и стилей вне токенов темизации используется дополнительный скрипт.
+
+author: ErilovNikita
+
+repository: https://github.com/ErilovNikita/naumen-dark-theme
+license: MIT
+
+tags:
+  - interface
+
+features:
+  - Тёмное оформление интерфейса
+  - Поддержка режима администратора
+  - Дополнительный скрипт исправления стилей для NSMP и Tampermonkey
+
+installation:
+  mode: manual
+  instructions: |
+    Выполните установку от имени суперпользователя.
+    В режиме технолога откройте «Настройка системы → Интерфейс и навигация»,
+    нажмите «Добавить тему» и заполните данные согласно metainfo.json из репозитория.
+    При необходимости активируйте тему для режима администратора скриптом из README.
+    Для исправления артефактов установите dark-theme-fix-tampermonkey.js через
+    Tampermonkey или dark-theme-fix.js внутри NSMP. Для варианта внутри NSMP
+    необходимо получить цифровую подпись через поддержку.

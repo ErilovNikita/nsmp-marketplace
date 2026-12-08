@@ -1,0 +1,30 @@
+schemaVersion: 1
+
+id: nsmp-telegram
+type: module
+name: NSMP Telegram
+
+summary: Интеграция Telegram Bot API с Naumen Service Desk.
+description: |
+  Библиотека для работы с Telegram из Naumen Service Desk.
+  Позволяет управлять сообщениями, чатами и участниками,
+  получать входящие события через WebHook или Long Polling
+  и обрабатывать их общим обработчиком update.
+
+author: ErilovNikita
+
+repository: https://github.com/ErilovNikita/nsmp-telegram
+license: MIT
+
+tags:
+  - integration
+
+features:
+  - Отправка, редактирование, удаление и пересылка сообщений
+  - Отправка фотографий, локаций и реакций
+  - Управление чатами и участниками
+  - Приём входящих событий через WebHook и Long Polling
+  - Общий обработчик update для обоих режимов
+
+installation:
+  mode: manual
