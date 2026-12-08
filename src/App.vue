@@ -4,6 +4,8 @@ import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import { ItemComponent, type ItemProps } from "./components/Item"
 import { loadCatalog } from "./services/catalog"
+import { checkBuildinLocation } from "./services/nsmp"
+import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 
 
 const tabs = ref<Record<string, TabItem>>({
@@ -27,6 +29,7 @@ const tabs = ref<Record<string, TabItem>>({
 const all = ref<ItemProps[]>([])
 const loading = ref(true)
 const error = ref('')
+const buildIn = ref<boolean>(checkBuildinLocation())
 
 async function refreshCatalog() {
   loading.value = true
@@ -41,7 +44,16 @@ async function refreshCatalog() {
   }
 }
 
-onMounted(refreshCatalog)
+onMounted(async () => {
+  await refreshCatalog()
+  
+  openNotification({
+    title: 'Информация',
+    description: 'Приложение запущено в режиме ' + (buildIn.value ? 'встроенного приложения' : 'внешнего приложения'),
+    type: buildIn.value ? 'info' : 'warning',
+    expandedByDefault: true,
+  })
+})
 
 </script>
 

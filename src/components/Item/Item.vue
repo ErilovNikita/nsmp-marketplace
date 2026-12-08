@@ -30,10 +30,10 @@
                 </div>
             </div>
         </div>
-        <p v-if="props.summary" class="item__summary">{{ props.summary }}</p>
         <div v-if="props.tags?.length" class="item__tags" aria-label="Категории">
             <span v-for="tag in props.tags" :key="tag" class="item__tag">{{ tag }}</span>
         </div>
+        <p v-if="props.summary" class="item__summary">{{ props.summary }}</p>
         <div class="item__footer" :class="{
             'item__footer--installed': props.installed && !props.update,
             'item__footer--update': props.update,
