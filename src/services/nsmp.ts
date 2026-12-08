@@ -9,11 +9,15 @@ export const checkBuildinLocation = (): boolean => {
 }
 
 export const checkModule = async (code: string[]): Promise<boolean> => {
-    const initUrl = "/exec?params=&func=modules." + CONTROLLER_MODULE_CODE + ".checkModule&uuid=" + code.join(",")
-        try {
-            const response = await jsApi.restCallAsJson(initUrl, {method: "GET"})
-            return response as boolean
-        } catch (error: any) {
-            throw new Error(error.responseText || error.message)
-        }
+    try {
+        const response = await jsApi.restCallModule(
+            CONTROLLER_MODULE_CODE,
+            "checkModule",
+            code
+        )
+
+        return response as boolean
+    } catch (error: any) {
+        throw new Error(error.responseText || error.message)
+    }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scriptStorage>
+  <modules>
+    <module>
+      <code>marketplace</code>
+      <active>true</active>
+      <script checksum="d7d8d93f6a2b783f19d4240e413d2b5ea6e2a12c6281bbb00df20bdec0d42c04"><![CDATA[Boolean checkModule(List<String> code) {
+    code.any { (modules as Map).containsKey(it) }
+}]]></script>
+      <rest_allowed>true</rest_allowed>
+    </module>
+  </modules>
+</scriptStorage>

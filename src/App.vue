@@ -48,9 +48,15 @@ onMounted(async () => {
   await refreshCatalog()
   
   openNotification({
-    title: 'Информация',
-    description: 'Приложение запущено в режиме ' + (buildIn.value ? 'встроенного приложения' : 'внешнего приложения'),
-    type: buildIn.value ? 'success' : 'warning',
+    title: import.meta.env.DEV
+      ? 'Приложение запущено в режиме разработки'
+      : 'Приложение запущено в режиме ' + (buildIn.value ? 'встроенного приложения' : 'внешнего приложения'),
+    description: import.meta.env.DEV
+      ? 'Не будет работать опредление установленных модулей и автоматическая установка.'
+      : buildIn.value 
+        ? 'Доступен полный функционал.'
+        : 'Не будет работать опредление установленных модулей и автоматическая установка.',
+    type: import.meta.env.DEV ? 'info' : buildIn.value ? 'success' : 'warning',
     expandedByDefault: true,
   })
 })

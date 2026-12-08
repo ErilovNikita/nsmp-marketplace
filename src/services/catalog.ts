@@ -67,7 +67,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
       id: item.id,
       name: item.name,
       modules: item.modules,
-      installed: buildIn && item.modules?.length ? await checkModule(item.modules) : false,
+      installed: !import.meta.env.DEV && buildIn && item.modules?.length ? await checkModule(item.modules) : false,
       summary: item.summary,
       description: item.description,
       author: item.author,
