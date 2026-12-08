@@ -11,16 +11,16 @@ import './styles/global.css'
 const mock = {} 
 const params = createInitVariableFromEnv(import.meta.env)
 
+const app = createApp(App)
+app.use(Antd)
+app.use(NsmpVueComponents)
+
 initializeJsApi(mock, params)
   .then(jsApi => {
-    const app = createApp(App)
-
-    app.use(Antd)
-    app.use(NsmpVueComponents)
-
     app.provide('jsApi', jsApi)
-    app.mount('#app')
   })
   .catch((error: unknown) => {
     console.error(error)
   })
+
+app.mount('#app')
