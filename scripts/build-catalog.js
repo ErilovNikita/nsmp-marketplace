@@ -21,7 +21,7 @@ function validate(item) {
     throw new Error('id должен содержать строчные латинские буквы, цифры и разделяющие дефисы')
   }
   if (![...types, 'script'].includes(item.type)) throw new Error(`неизвестный type: ${item.type}`)
-  for (const field of ['summary', 'description', 'author', 'repository', 'license', 'version', 'category']) {
+  for (const field of ['summary', 'description', 'author', 'repository', 'docs', 'license', 'version', 'category']) {
     if (item[field] !== undefined && !isText(item[field])) {
       throw new Error(`${field} должен быть непустой строкой`)
     }

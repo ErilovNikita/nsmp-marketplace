@@ -53,6 +53,7 @@ function externalUrl(value?: string) {
     }
 }
 const repositoryUrl = computed(() => externalUrl(props.item.repository))
+const docsUrl = computed(() => externalUrl(props.item.docs))
 const packageUrl = computed(() => externalUrl(props.item.url))
 </script>
 
@@ -106,8 +107,9 @@ const packageUrl = computed(() => externalUrl(props.item.url))
                 <h3 class="item-details__heading">Установка</h3>
                 <ItemMarkdown :source="item.installManual" />
             </section>
-            <nav v-if="repositoryUrl || packageUrl" class="item-details__links" aria-label="Ссылки пакета">
+            <nav v-if="repositoryUrl || docsUrl || packageUrl" class="item-details__links" aria-label="Ссылки пакета">
                 <a v-if="repositoryUrl" :href="repositoryUrl" target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />Репозиторий</a>
+                <a v-if="docsUrl" :href="docsUrl" target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />Документация</a>
                 <a v-if="packageUrl" :href="packageUrl" target="_blank" rel="noopener noreferrer">Страница пакета</a>
             </nav>
         </div>

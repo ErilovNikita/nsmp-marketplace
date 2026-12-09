@@ -35,6 +35,7 @@ interface CatalogItem {
   modules?: string[]
   author?: string
   repository?: string
+  docs?: string
   license?: string
   version?: string
   supportedVersions?: string[]
@@ -91,6 +92,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
       description: item.description,
       author: item.author,
       repository: item.repository,
+      docs: item.docs,
       license: item.license,
       version: item.version,
       supportedVersions: item.supportedVersions ?? [],

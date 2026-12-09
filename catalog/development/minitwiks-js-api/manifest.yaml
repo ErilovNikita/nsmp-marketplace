@@ -12,6 +12,7 @@ description: >-
 
 author: ErilovNikita
 repository: https://github.com/ErilovNikita/js-api
+docs: https://github.com/ErilovNikita/js-api#readme
 
 tags:
   - integration
@@ -25,7 +26,17 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Выполните `npm install @minitwiks/js-api`.
-    Инициализируйте API через `initializeJsApi` до запуска приложения.
-    Для Vite передайте настройки из `createInitVariableFromEnv(import.meta.env)`.
-    При переходе с 1.1.0 на 2.x изучите migration notes в README.
+    ### Установка и инициализация
+
+    1. Выполните `npm install @minitwiks/js-api`.
+    2. Инициализируйте API через `initializeJsApi` до запуска приложения.
+
+    ### Настройка для Vite
+
+    1. Создайте настройки через `createInitVariableFromEnv(import.meta.env)`.
+    2. Передайте их при инициализации API.
+
+    ### Переход с 1.1.0 на 2.x
+
+    1. Изучите migration notes в README.
+    2. Внесите необходимые изменения перед переходом на новую версию.

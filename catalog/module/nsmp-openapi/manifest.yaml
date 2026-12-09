@@ -21,6 +21,7 @@ description: |
 author: ErilovNikita
 
 repository: https://github.com/ErilovNikita/nsmp-openapi
+docs: https://erilovnikita.github.io/nsmp-openapi/
 license: MIT
 
 tags:

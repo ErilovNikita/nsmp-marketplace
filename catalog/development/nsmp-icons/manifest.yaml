@@ -11,6 +11,7 @@ description: >-
 
 author: ErilovNikita
 repository: https://github.com/ErilovNikita/nsmp-icons
+docs: https://github.com/ErilovNikita/nsmp-icons#readme
 license: MIT
 
 tags:
@@ -24,5 +25,8 @@ features:
 installation:
   mode: manual
   instructions: |-
-    В проекте приложения выполните `npm install nsmp-icons`.
-    Импортируйте SVG из `nsmp-icons` или Vue-компоненты из `nsmp-icons/vue`.
+    1. В проекте приложения выполните `npm install nsmp-icons`.
+    2. Выберите способ подключения иконок:
+
+       - **SVG:** импортируйте иконки из `nsmp-icons`.
+       - **Компоненты Vue 3:** импортируйте компоненты из `nsmp-icons/vue`.

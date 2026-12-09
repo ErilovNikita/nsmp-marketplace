@@ -10,6 +10,7 @@ export interface ItemProps {
     modules?: string[];
     author?: string;
     repository?: string;
+    docs?: string;
     license?: string;
     version?: string;
     supportedVersions?: string[];

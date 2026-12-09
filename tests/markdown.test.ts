@@ -29,10 +29,12 @@ test('preserves multiline Markdown from YAML through JSON for all three fields',
         await mkdir(folder, { recursive: true })
         const description = '## Описание\n\n**Пакет** с `кодом`.\n\n```js\nconst value = "test"\n```\n'
         const instructions = '1. Установите пакет.\n2. Выполните:\n\n```sh\nnpm install example\n```\n'
+        const docs = 'https://example.com/docs'
         const features = ['**Быстрая** настройка', 'Пример:\n\n```js\nsetup()\n```\n']
-        await writeFile(path.join(folder, 'manifest.yaml'), stringify({ schemaVersion: 1, id: 'markdown-example', name: 'Markdown', type: 'development', description, features, installation: { mode: 'manual', instructions } }))
+        await writeFile(path.join(folder, 'manifest.yaml'), stringify({ schemaVersion: 1, id: 'markdown-example', name: 'Markdown', type: 'development', docs, description, features, installation: { mode: 'manual', instructions } }))
         const catalog = JSON.parse(JSON.stringify(await buildCatalog(directory)))
         const item = catalog.items[0]
+        assert.equal(item.docs, docs)
         assert.equal(item.description, description)
         assert.equal(item.installation.instructions, instructions)
         assert.deepEqual(item.features, features)

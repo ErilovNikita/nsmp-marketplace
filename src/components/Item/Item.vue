@@ -3,7 +3,7 @@
     import ItemDetails from './ItemDetails.vue'
     import type { ItemProps } from './types'
     import { ItemType, iconsByType } from './types'
-    import { ChangeRespIcon, RightIcon } from 'nsmp-icons/vue'
+    import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
 
     defineOptions({
         name: 'ItemComponent',
@@ -62,7 +62,7 @@
                     <span class="item__status-dot" aria-hidden="true"></span><span>Установлено</span>
                 </span>
             </div>
-            <Button type="primary" class="item__button" size="small" :icon="RightIcon" @click="detailsOpen = true">Подробнее</Button>
+            <Button type="primary" class="item__button" size="small" :icon="HintIcon" @click="detailsOpen = true">Подробнее</Button>
         </div>
         <Teleport to=".library-theme">
             <ItemDetails v-model:open="detailsOpen" :item="props" />

@@ -8,7 +8,10 @@ summary: Типизированный jsApi для встроенных прил
 description: >-
   Пакет предоставляет общий интерфейс `jsApi` для окружений `smp4`, `uiFrame` и `ui`. Содержит
   средства инициализации API, типы TypeScript, mock-функции и проксирование запросов для
-  локальной разработки. Страница пакета: https://www.npmjs.com/package/@nsmp/js-api.
+  локальной разработки.
+
+repository: https://www.npmjs.com/package/@nsmp/js-api
+docs: https://www.npmjs.com/package/@nsmp/js-api
 
 tags:
   - integration
@@ -22,7 +25,15 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Выполните `npm install @nsmp/js-api`.
-    Настройте `initializeJsApi` для окружения приложения согласно README пакета.
-    Для React-приложений доступен `useInitializeJsApi` из `@nsmp/js-api/react`.
-    Документация: https://www.npmjs.com/package/@nsmp/js-api.
+    ### Установка
+
+    1. Выполните `npm install @nsmp/js-api`.
+    2. Настройте инициализацию для окружения приложения согласно README пакета, выбрав подходящий вариант ниже.
+
+    ### Инициализация через API
+
+    1. Настройте `initializeJsApi` для окружения приложения.
+
+    ### Инициализация в React
+
+    1. Используйте хук `useInitializeJsApi` из `@nsmp/js-api/react` согласно README пакета.

@@ -12,6 +12,7 @@ description: >-
 
 author: exeki
 repository: https://github.com/exeki/nsmp.sdk.intellij_plugin
+docs: https://github.com/exeki/nsmp.sdk.intellij_plugin#readme
 license: MIT
 
 tags:
@@ -27,9 +28,16 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Требуется IDE на IntelliJ Platform 2025.2.4+ и доступ к инсталляции NSMP.
-    Скачайте плагин из Releases и установите через *Plugins → Install plugin from disk*.
-    Установите на инсталляцию модули `web_api_components` и `sdk_controller`
-    по ссылкам из README плагина.
-    В *Settings → Tools → NSMP SDK* добавьте инсталляцию и access key,
-    выберите инсталляцию в настройках проекта и выполните первый `pull`.
+    **Требования:** IDE на IntelliJ Platform 2025.2.4+ и доступ к инсталляции NSMP.
+
+    ### Установка плагина и модулей
+
+    1. Скачайте плагин из Releases репозитория.
+    2. Установите его через *Plugins → Install plugin from disk*.
+    3. Установите на инсталляцию модули `web_api_components` и `sdk_controller` по ссылкам из README плагина.
+
+    ### Подключение к инсталляции
+
+    1. В *Settings → Tools → NSMP SDK* добавьте инсталляцию и access key.
+    2. Выберите инсталляцию в настройках проекта.
+    3. Выполните первый `pull`.

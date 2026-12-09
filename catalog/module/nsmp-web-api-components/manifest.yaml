@@ -18,6 +18,7 @@ description: >-
 
 author: exeki
 repository: https://github.com/exeki/nsmp.modules.web_api_components
+docs: https://github.com/exeki/nsmp.modules.web_api_components#readme
 
 tags:
   - integration
@@ -31,6 +32,8 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Добавьте исходники библиотеки в модули вашей инсталляции NSMP.
-    Подключите классы библиотеки в Groovy-контроллере и настройте `RequestProcessor`.
+    1. Добавьте исходники библиотеки в модули вашей инсталляции NSMP.
+    2. Подключите классы библиотеки в Groovy-контроллере.
+    3. Настройте `RequestProcessor`.
+
     Примеры обработки запросов и настройки приведены в README репозитория.

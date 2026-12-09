@@ -12,6 +12,7 @@ description: >-
 
 author: exeki
 repository: https://github.com/exeki/nsmp.sdk.upper_level_classes
+docs: https://exeki.github.io/nsmp.sdk.upper_level_classes/
 
 tags:
   - infrastructure
@@ -24,6 +25,6 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Подключите библиотеку к локальному проекту разработки скриптов.
-    Используйте описания классов для подсказок IDE; выполняйте скрипты в NSMP.
-    Документация API: https://exeki.github.io/nsmp.sdk.upper_level_classes/.
+    1. Подключите библиотеку к локальному проекту разработки скриптов.
+    2. Используйте описания классов для подсказок IDE.
+    3. Выполняйте скрипты в NSMP.

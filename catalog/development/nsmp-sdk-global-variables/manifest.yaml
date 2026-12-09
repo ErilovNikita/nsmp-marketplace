@@ -12,6 +12,7 @@ description: >-
 
 author: exeki
 repository: https://github.com/exeki/nsmp.sdk.global_variables
+docs: https://github.com/exeki/nsmp.sdk.global_variables#readme
 
 tags:
   - infrastructure
@@ -24,9 +25,13 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Добавьте GitHub Packages репозиторий `https://maven.pkg.github.com/exeki/*`
-    в конфигурацию Gradle с учётными данными `GITHUB_USERNAME` и `GITHUB_TOKEN`.
-    Подключите зависимость `ru.kazantsev.nsmp.sdk:global_variables`,
-    выбрав актуальную версию по README репозитория.
-    Добавьте статические импорты плейсхолдеров в скрипты. Чтобы сохранять эти
-    импорты при переносе в NSMP, установите модуль `sdkPlaceholderNsmp.groovy`.
+    ### Подключение библиотеки
+
+    1. Добавьте GitHub Packages репозиторий `https://maven.pkg.github.com/exeki/*` в конфигурацию Gradle.
+    2. Укажите учётные данные `GITHUB_USERNAME` и `GITHUB_TOKEN`.
+    3. Подключите зависимость `ru.kazantsev.nsmp.sdk:global_variables`, выбрав актуальную версию по README репозитория.
+    4. Добавьте статические импорты плейсхолдеров в скрипты.
+
+    ### Сохранение импортов при переносе в NSMP
+
+    1. Установите модуль `sdkPlaceholderNsmp.groovy`, чтобы сохранять статические импорты при переносе скриптов в NSMP.

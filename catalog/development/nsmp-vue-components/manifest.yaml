@@ -7,11 +7,11 @@ name: "@minitwiks/nsmp-vue-components"
 summary: Библиотека компонентов Vue 3 для интерфейсов встроенных приложений NSMP.
 description: >-
   Стилизованные компоненты на базе Ant Design Vue для встроенных приложений NSMP.
-  Документация с API и интерактивными примерами:
-  https://erilovnikita.github.io/nsmp-vue-components/.
+
 
 author: ErilovNikita
 repository: https://github.com/ErilovNikita/nsmp-vue-components
+docs: https://erilovnikita.github.io/nsmp-vue-components/
 license: MIT
 
 tags:
@@ -25,6 +25,6 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Выполните `npm install @minitwiks/nsmp-vue-components ant-design-vue`.
-    Подключите `Antd` и `NsmpVueComponents` через `app.use()`.
-    Импортируйте `@minitwiks/nsmp-vue-components/style.css`.
+    1. Выполните `npm install @minitwiks/nsmp-vue-components ant-design-vue`.
+    2. Подключите `Antd` и `NsmpVueComponents` через `app.use()`.
+    3. Импортируйте `@minitwiks/nsmp-vue-components/style.css`.

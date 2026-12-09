@@ -12,6 +12,7 @@ description: >-
 
 author: ErilovNikita
 repository: https://github.com/ErilovNikita/create-nsmp-embedded-app
+docs: https://erilovnikita.github.io/create-nsmp-embedded-app/
 license: MIT
 
 tags:
@@ -26,6 +27,9 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Требуются Node.js 18+ и npm.
-    Запустите `npm create nsmp-embedded-app@latest` и следуйте подсказкам CLI.
-    В созданном проекте скопируйте `example.env` в `.env.development` и выполните `npm run dev`.
+    **Требования:** Node.js 18+ и npm.
+
+    1. Запустите `npm create nsmp-embedded-app@latest`.
+    2. Следуйте подсказкам CLI.
+    3. В созданном проекте скопируйте `example.env` в `.env.development`.
+    4. Запустите приложение командой `npm run dev`.
