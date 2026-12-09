@@ -11,7 +11,7 @@ const tags = ['integration', 'analytics', 'automation', 'security', 'infrastruct
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isText = value => typeof value === 'string' && value.trim().length > 0
 
-function validate(item) {
+export function validateManifest(item) {
   if (!isObject(item)) throw new Error('манифест должен быть объектом')
   if (item.schemaVersion !== 1) throw new Error('schemaVersion должен быть равен 1')
   for (const field of ['id', 'name', 'type']) {
@@ -85,7 +85,7 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
         }
       }
       const item = document.toJS({ maxAliasCount: 100 })
-      validate(item)
+      validateManifest(item)
       const folder = path.relative(directory, file).split(path.sep)[0]
       if (!types.includes(folder)) {
         throw new Error(`манифест должен находиться в папке одного из типов: ${types.join(', ')}`)
