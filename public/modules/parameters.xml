@@ -4,7 +4,7 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="665cb8710f651df305a532cf92fa6ff9ab725b315c3085bb20920aec71795ea6"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="4500b8b5521cc78a76aeedfe556dbe02c525d319bd3d94b853324fa0e5b469d8"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import ru.naumen.core.server.SpringContext
@@ -22,518 +22,247 @@ import ru.naumen.metainfo.shared.embeddedapplication.EmbeddedApplication
 import ru.naumen.metainfo.shared.embeddedapplication.EmbeddedApplicationType
 import ru.naumen.metainfo.shared.ui.LocalizedString
 import java.util.Base64
-
-/**
- * Проверяет наличие хотя бы одного из указанных серверных модулей.
- *
- * @param code список кодов модулей
- * @return true, если найден хотя бы один модуль
- */
 Boolean checkModule(List<String> code) {
-    MarketplaceController.checkModule(modules as Map, code)
+MarketplaceController.checkModule(modules as Map, code)
 }
-
-/**
- * Проверяет наличие встроенного приложения без учёта регистра кода.
- *
- * @param code код встроенного приложения
- * @return true, если приложение найдено
- */
 Boolean checkEmbeddedApplication(String code) {
-    MarketplaceController.checkEmbeddedApplication(code)
+MarketplaceController.checkEmbeddedApplication(code)
 }
-
-/**
- * Возвращает описание последнего релиза приложения из GitHub для подтверждения установки.
- *
- * @param repository HTTPS-ссылка на репозиторий GitHub
- * @return JSON с token, version и notes либо ошибкой NO_PUBLISHED_RELEASE
- * @throws IllegalArgumentException URL или ZIP-asset релиза некорректен
- * @throws IOException не удалось получить релиз из GitHub
- */
 String getLatestApplicationRelease(String repository) {
-    MarketplaceController.getLatestApplicationRelease(repository)
+MarketplaceController.getLatestApplicationRelease(repository)
 }
-
-/**
- * Скачивает и устанавливает приложение из ZIP-asset релиза GitHub.
- * При переданном токене использует ранее показанный релиз; без токена получает последний релиз.
- *
- * @param repository HTTPS-ссылка на репозиторий GitHub
- * @param code код устанавливаемого приложения
- * @param title название приложения
- * @param releaseToken токен подтверждённого релиза; null для последнего релиза
- * @return JSON с результатом установки и версией либо ошибкой NO_PUBLISHED_RELEASE
- * @throws IllegalArgumentException параметры, архив или токен релиза некорректны
- * @throws IOException не удалось получить релиз или скачать архив
- */
 String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
-    MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
+MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
 }
-
-/**
- * Возвращает версию текущей инсталляции Naumen.
- *
- * @return версия инсталляции в виде JSON-строки
- */
 String getInstallationVersion() {
-    MarketplaceController.getInstallationVersion()
+MarketplaceController.getInstallationVersion()
 }
-
-/**
- * Проверяет наличие темы в метахранилище.
- * При ошибке обращения к метахранилищу возвращает false.
- *
- * @param themeCode код темы
- * @return true при успешном чтении темы; false при ошибке
- */
 Boolean checkTheme(String themeCode) {
-    MarketplaceController.checkTheme(themeCode)
+MarketplaceController.checkTheme(themeCode)
 }
-
-/**
- * Загружает общий список пользовательских репозиториев инсталляции из key-value хранилища.
- *
- * @return JSON-объект с массивом repositories; массив пуст, если запись отсутствует
- * @throws IllegalArgumentException сохранённые данные не соответствуют модели репозитория
- * @throws groovy.json.JsonException сохранённый JSON повреждён
- */
 String getUserRepositories() {
-    JsonOutput.toJson([repositories: MarketplaceRepositories.get(api.keyValue)])
+JsonOutput.toJson([repositories: MarketplaceRepositories.get(api.keyValue)])
 }
-
-/**
- * Заменяет общий список репозиториев в key-value хранилище.
- * Входной JSON преобразуется в DTO до передачи сервису хранения.
- *
- * @param repositoriesJson JSON-массив репозиториев с полями url и type
- * @return JSON-объект с сохранённым массивом repositories
- * @throws IllegalArgumentException данные некорректны или содержат дубликаты
- * @throws groovy.json.JsonException входная строка не является корректным JSON
- * @throws IllegalStateException хранилище не подтвердило запись
- */
 String saveUserRepositories(String repositoriesJson) {
-    List<UserRepositoryDto> repositories = UserRepositoryJson.read(repositoriesJson)
-    JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repositories)])
+List<UserRepositoryDto> repositories = UserRepositoryJson.read(repositoriesJson)
+JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repositories)])
 }
-
-/**
- * Неизменяемая модель пользовательского репозитория с проверенными URL и типом.
- * Поддерживает GitHub и GitLab на произвольных HTTP(S)-хостах, включая локальные инсталляции.
- */
 class UserRepositoryDto {
-    final String url
-    final String type
-    private static final List<String> TYPES = ['Встроенное приложение', 'Модуль', 'Скрипт кастомизации', 'Тема', 'Разработка']
-
-    /**
-     * Создаёт модель репозитория с проверенным типом и нормализованным URL.
-     *
-     * @param url HTTP(S)-ссылка на репозиторий; допускаются вложенные группы и произвольный хост
-     * @param type тип пакета из списка поддерживаемых типов
-     * @throws IllegalArgumentException тип или URL репозитория некорректен
-     */
-    UserRepositoryDto(String url, String type) {
-        if (!TYPES.contains(type)) throw new IllegalArgumentException('Некорректный тип репозитория')
-        this.url = normalizeUrl(url)
-        this.type = type
-    }
-
-    /**
-     * Проверяет и нормализует URL репозитория GitHub или GitLab.
-     * Удаляет конечный слеш, суффикс .git и стандартный порт; приводит схему и хост к нижнему регистру.
-     * Разрешает HTTP(S), произвольные хосты, порты и вложенные группы.
-     *
-     * @param value исходный URL без учётных данных, query-параметров и фрагмента
-     * @return нормализованный ASCII URL с сохранением регистра пути
-     * @throws IllegalArgumentException URL или путь репозитория некорректен
-     */
-    private static String normalizeUrl(String value) {
-        URI uri
-        try {
-            uri = new URI(value?.trim() ?: '')
-        } catch (Exception ignored) {
-            throw new IllegalArgumentException('Некорректный URL репозитория')
-        }
-        if (!(uri.scheme?.toLowerCase(java.util.Locale.ROOT) in ['http', 'https']) || !uri.host ||
-            uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null || uri.port > 65535) {
-            throw new IllegalArgumentException('Укажите HTTP(S) URL репозитория без логина, пароля и параметров')
-        }
-        String path = (uri.rawPath ?: '').replaceFirst(/\/$/, '').replaceFirst(/(?i)\.git$/, '')
-        def segments = path.split('/', -1).toList().drop(1)
-        if (segments.size() < 2 || segments.any { !it || it in ['.', '..'] || !(it ==~ /[a-zA-Z0-9_.-]+/) }) {
-            throw new IllegalArgumentException('URL должен содержать группу и имя репозитория; вложенные группы поддерживаются')
-        }
-        String scheme = uri.scheme.toLowerCase(java.util.Locale.ROOT)
-        int port = uri.port
-        if ((scheme == 'http' && port == 80) || (scheme == 'https' && port == 443)) port = -1
-        return new URI(scheme, null, uri.host.toLowerCase(java.util.Locale.ROOT), port, path, null, null).toASCIIString()
-    }
-
-    /**
-     * Преобразует объект, прочитанный из JSON, в проверенный DTO.
-     *
-     * @param value объект Map с текстовыми полями url и type
-     * @return модель репозитория с нормализованным URL
-     * @throws IllegalArgumentException структура, тип или URL некорректны
-     */
-    static UserRepositoryDto fromValue(Object value) {
-        if (!(value instanceof Map) || !(value.url instanceof String) || !(value.type instanceof String)) {
-            throw new IllegalArgumentException('Некорректные URL или тип репозитория')
-        }
-        new UserRepositoryDto(value.url as String, value.type as String)
-    }
+final String url
+final String type
+private static final List<String> TYPES = ['Встроенное приложение', 'Модуль', 'Скрипт кастомизации', 'Тема', 'Разработка']
+UserRepositoryDto(String url, String type) {
+if (!TYPES.contains(type)) throw new IllegalArgumentException('Некорректный тип репозитория')
+this.url = normalizeUrl(url)
+this.type = type
 }
-
-/**
- * Преобразует списки моделей репозиториев в JSON и обратно.
- * Сохраняет формат JSON-массива для совместимости с ранее записанными данными.
- */
+private static String normalizeUrl(String value) {
+URI uri
+try {
+uri = new URI(value?.trim() ?: '')
+} catch (Exception ignored) {
+throw new IllegalArgumentException('Некорректный URL репозитория')
+}
+if (!(uri.scheme?.toLowerCase(java.util.Locale.ROOT) in ['http', 'https']) || !uri.host ||
+uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null || uri.port > 65535) {
+throw new IllegalArgumentException('Укажите HTTP(S) URL репозитория без логина, пароля и параметров')
+}
+String path = (uri.rawPath ?: '').replaceFirst(/\/$/, '').replaceFirst(/(?i)\.git$/, '')
+def segments = path.split('/', -1).toList().drop(1)
+if (segments.size() < 2 || segments.any { !it || it in ['.', '..'] || !(it ==~ /[a-zA-Z0-9_.-]+/) }) {
+throw new IllegalArgumentException('URL должен содержать группу и имя репозитория;вложенные группы поддерживаются')
+}
+String scheme = uri.scheme.toLowerCase(java.util.Locale.ROOT)
+int port = uri.port
+if ((scheme == 'http' && port == 80) || (scheme == 'https' && port == 443)) port = -1
+return new URI(scheme, null, uri.host.toLowerCase(java.util.Locale.ROOT), port, path, null, null).toASCIIString()
+}
+static UserRepositoryDto fromValue(Object value) {
+if (!(value instanceof Map) || !(value.url instanceof String) || !(value.type instanceof String)) {
+throw new IllegalArgumentException('Некорректные URL или тип репозитория')
+}
+new UserRepositoryDto(value.url as String, value.type as String)
+}
+}
 class UserRepositoryJson {
-    /**
-     * Десериализует JSON-массив в список DTO и проверяет уникальность URL без учёта регистра.
-     *
-     * @param json JSON-массив репозиториев в формате хранилища и API
-     * @return список проверенных моделей репозиториев
-     * @throws IllegalArgumentException структура или данные некорректны либо найдены дубликаты
-     * @throws groovy.json.JsonException строка не является корректным JSON
-     */
-    static List<UserRepositoryDto> read(String json) {
-        def values = new JsonSlurper().parseText(json)
-        if (!(values instanceof List)) throw new IllegalArgumentException('Список репозиториев должен быть массивом')
-        List<UserRepositoryDto> repositories = values.collect { UserRepositoryDto.fromValue(it) }
-        def seen = new HashSet<String>()
-        repositories.each { UserRepositoryDto repository ->
-            if (!seen.add(repository.url.toLowerCase(java.util.Locale.ROOT))) {
-                throw new IllegalArgumentException('Репозиторий уже добавлен')
-            }
-        }
-        repositories
-    }
-
-    /**
-     * Сериализует список DTO в JSON-массив для key-value хранилища.
-     *
-     * @param repositories список моделей репозиториев
-     * @return JSON-массив объектов с полями url и type
-     */
-    static String write(List<UserRepositoryDto> repositories) {
-        JsonOutput.toJson(repositories)
-    }
+static List<UserRepositoryDto> read(String json) {
+def values = new JsonSlurper().parseText(json)
+if (!(values instanceof List)) throw new IllegalArgumentException('Список репозиториев должен быть массивом')
+List<UserRepositoryDto> repositories = values.collect { UserRepositoryDto.fromValue(it) }
+def seen = new HashSet<String>()
+repositories.each { UserRepositoryDto repository ->
+if (!seen.add(repository.url.toLowerCase(java.util.Locale.ROOT))) {
+throw new IllegalArgumentException('Репозиторий уже добавлен')
 }
-
-/**
- * Хранит общий список пользовательских репозиториев инсталляции.
- * Работает с DTO; сериализация выполняется только на границе key-value хранилища.
- */
+}
+repositories
+}
+static String write(List<UserRepositoryDto> repositories) {
+JsonOutput.toJson(repositories)
+}
+}
 class MarketplaceRepositories {
-    private static final String NAMESPACE = 'nsmp-marketplace'
-    private static final String KEY = 'user-repositories'
-
-    /**
-     * Читает JSON из key-value хранилища и сразу преобразует его в модели.
-     * Использует namespace nsmp-marketplace и ключ user-repositories.
-     *
-     * @param storage API key-value хранилища с методом get(namespace, key)
-     * @return список DTO; пустой список, если запись отсутствует
-     * @throws IllegalArgumentException сохранённые данные некорректны
-     * @throws groovy.json.JsonException сохранённый JSON повреждён
-     */
-    static List<UserRepositoryDto> get(def storage) {
-        String value = storage.get(NAMESPACE, KEY)
-        value == null ? [] : UserRepositoryJson.read(value)
-    }
-
-    /**
-     * Сериализует DTO и полностью заменяет список в key-value хранилище.
-     * Пустой список удаляет все репозитории из сохраняемого списка.
-     *
-     * @param storage API key-value хранилища с методом put(namespace, key, value)
-     * @param repositories список проверенных моделей репозиториев
-     * @return сохранённый список DTO
-     * @throws IllegalStateException хранилище не подтвердило запись
-     */
-    static List<UserRepositoryDto> save(def storage, List<UserRepositoryDto> repositories) {
-        if (!storage.put(NAMESPACE, KEY, UserRepositoryJson.write(repositories))) {
-            throw new IllegalStateException('Не удалось сохранить пользовательские репозитории')
-        }
-        repositories
-    }
+private static final String NAMESPACE = 'nsmp-marketplace'
+private static final String KEY = 'user-repositories'
+static List<UserRepositoryDto> get(def storage) {
+String value = storage.get(NAMESPACE, KEY)
+value == null ? [] : UserRepositoryJson.read(value)
 }
-
-/**
- * Выполняет операции Marketplace с модулями, темами, встроенными приложениями и релизами GitHub.
- * Вспомогательные методы класса не публикуются модулем как REST-методы.
- * Кеш снимков релизов разделяется запросами в пределах JVM.
- */
+static List<UserRepositoryDto> save(def storage, List<UserRepositoryDto> repositories) {
+if (!storage.put(NAMESPACE, KEY, UserRepositoryJson.write(repositories))) {
+throw new IllegalStateException('Не удалось сохранить пользовательские репозитории')
+}
+repositories
+}
+}
 class MarketplaceController {
-    // Кеш разделяется запросами к модулю в пределах JVM; ZIP в памяти не храним.
-    private static final long RELEASE_TTL_MS = 10 * 60 * 1000L
-    private static final long CONFIRMATION_TTL_MS = 60 * 60 * 1000L
-    private static final int MAX_RELEASES = 100
-    private static final Map<String, Map> RELEASES = new LinkedHashMap<String, Map>()
-
-    /**
-     * Извлекает путь owner/repo из HTTPS-ссылки на GitHub.
-     * Удаляет суффикс .git и приводит путь к нижнему регистру для кеша релизов.
-     *
-     * @param repository URL репозитория GitHub
-     * @return путь owner/repo в нижнем регистре
-     * @throws IllegalArgumentException URL не соответствует формату репозитория GitHub
-     */
-    private static String repositoryPath(String repository) {
-        def match = repository =~ /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/
-        if (!match.matches()) {
-            throw new IllegalArgumentException('Укажите репозиторий в формате https://github.com/owner/repo')
-        }
-        return "${match[0][1]}/${match[0][2].replaceFirst(/\.git$/, '')}".toLowerCase(java.util.Locale.ROOT)
-    }
-
-    /**
-     * Возвращает описание последнего релиза приложения из GitHub для подтверждения установки.
-     *
-     * @param repository HTTPS-ссылка на репозиторий GitHub
-     * @return JSON с token, version и notes либо ошибкой NO_PUBLISHED_RELEASE
-     * @throws IllegalArgumentException URL или ZIP-asset релиза некорректен
-     * @throws IOException не удалось получить релиз из GitHub
-     */
-    static String getLatestApplicationRelease(String repository) {
-        def release = latestRelease(repositoryPath(repository))
-        if (release.error) return JsonOutput.toJson(release)
-        return JsonOutput.toJson([token: release.token, version: release.version, notes: release.notes])
-    }
-
-    // Синхронизация предотвращает одновременные одинаковые запросы при холодном кеше.
-    /**
-     * Получает последний релиз GitHub и кеширует его снимок в памяти JVM.
-     * Повторно использует снимок в пределах RELEASE_TTL_MS; синхронизация предотвращает параллельные загрузки.
-     * Снимки сохраняются до CONFIRMATION_TTL_MS с ограничением MAX_RELEASES.
-     *
-     * @param path путь GitHub-репозитория в формате owner/repo
-     * @return снимок с токеном, версией, описанием и ZIP-ссылкой либо ошибка NO_PUBLISHED_RELEASE
-     * @throws IllegalArgumentException релиз не содержит единственный ZIP-asset или ссылка на него некорректна
-     * @throws IOException не удалось прочитать ответ GitHub
-     */
-    private static synchronized Map latestRelease(String path) {
-        long now = System.currentTimeMillis()
-        RELEASES.values().removeAll { now - (it.cachedAt as long) >= CONFIRMATION_TTL_MS }
-        def cached = RELEASES.values().findAll { it.path == path && now - (it.cachedAt as long) < RELEASE_TTL_MS }
-            .max { it.cachedAt }
-        if (cached != null) return cached
-
-        def connection = new URL("https://api.github.com/repos/${path}/releases/latest").openConnection()
-        connection.setConnectTimeout(15000)
-        connection.setReadTimeout(60000)
-        connection.setRequestProperty('Accept', 'application/vnd.github+json')
-        connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
-        def release
-        try {
-            if (connection.responseCode == 404) {
-                return [error: [code: 'NO_PUBLISHED_RELEASE', message: 'Опубликованные релизы приложения не обнаружены.']]
-            }
-            connection.inputStream.withCloseable { stream ->
-                release = new JsonSlurper().parse(stream, 'UTF-8')
-            }
-        } finally {
-            connection.disconnect()
-        }
-        def archives = release.assets.findAll { it.name?.toLowerCase(java.util.Locale.ROOT)?.endsWith('.zip') }
-        if (archives.size() != 1) {
-            throw new IllegalArgumentException('Последний релиз должен содержать один ZIP-asset сборки ВП')
-        }
-        URL downloadUrl = new URL(archives[0].browser_download_url as String)
-        if (downloadUrl.protocol != 'https' || downloadUrl.host != 'github.com') {
-            throw new IllegalArgumentException('Некорректная ссылка на ZIP релиза GitHub')
-        }
-        String token = UUID.randomUUID().toString()
-        Map snapshot = [token: token, path: path, cachedAt: System.currentTimeMillis(),
-                        version: release.tag_name, notes: release.body ?: '',
-                        downloadUrl: downloadUrl.toString(), fileName: archives[0].name]
-        while (RELEASES.size() >= MAX_RELEASES) RELEASES.remove(RELEASES.keySet().iterator().next())
-        RELEASES[token] = snapshot
-        return snapshot
-    }
-
-    /**
-     * Находит ранее показанный снимок релиза по токену и проверяет срок подтверждения.
-     *
-     * @param path путь GitHub-репозитория owner/repo
-     * @param token токен снимка, полученный при предварительном просмотре
-     * @return снимок релиза из кеша
-     * @throws IllegalArgumentException токен отсутствует, истёк или принадлежит другому репозиторию
-     */
-    private static synchronized Map confirmedRelease(String path, String token) {
-        def release = RELEASES[token]
-        if (release == null || release.path != path ||
-            System.currentTimeMillis() - (release.cachedAt as long) >= CONFIRMATION_TTL_MS) {
-            throw new IllegalArgumentException('Данные релиза устарели. Закройте окно и откройте описание обновления заново.')
-        }
-        return release
-    }
-
-    /**
-     * Проверяет наличие хотя бы одного из указанных серверных модулей.
-     *
-     * @param modules карта доступных серверных модулей по коду
-     * @param code список кодов модулей
-     * @return true, если найден хотя бы один модуль
-     */
-    static Boolean checkModule(Map modules, List<String> code) {
-        code.any { modules.containsKey(it) }
-    }
-
-    /**
-     * Проверяет наличие встроенного приложения без учёта регистра кода.
-     *
-     * @param code код встроенного приложения
-     * @return true, если приложение найдено
-     */
-    static Boolean checkEmbeddedApplication(String code) {
-        findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
-    }
-
-    /**
-     * Ищет встроенное приложение сначала по точному коду, затем без учёта регистра.
-     *
-     * @param service сервис встроенных приложений платформы
-     * @param code код приложения; пустое значение не выполняет поиск
-     * @return найденное приложение либо null
-     */
-    private static EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
-        if (!code) return null
-        def application = service.getApplication(code)
-        if (application != null) return application
-        return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
-    }
-
-    /**
-     * Скачивает и устанавливает приложение из ZIP-asset релиза GitHub.
-     * При переданном токене использует ранее показанный релиз; без токена получает последний релиз.
-     *
-     * @param repository HTTPS-ссылка на репозиторий GitHub
-     * @param code код устанавливаемого приложения
-     * @param title название приложения
-     * @param releaseToken токен подтверждённого релиза; null для последнего релиза
-     * @return JSON с результатом установки и версией либо ошибкой NO_PUBLISHED_RELEASE
-     * @throws IllegalArgumentException параметры, архив или токен релиза некорректны
-     * @throws IOException не удалось получить релиз или скачать архив
-     */
-    static String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
-        String path = repositoryPath(repository)
-        def release = releaseToken == null ? latestRelease(path) : confirmedRelease(path, releaseToken)
-        if (release.error) return JsonOutput.toJson(release)
-        URL downloadUrl = new URL(release.downloadUrl as String)
-        def download = downloadUrl.openConnection()
-        download.setConnectTimeout(15000)
-        download.setReadTimeout(60000)
-        download.setRequestProperty('User-Agent', 'NSMP-Marketplace')
-        byte[] archive
-        try {
-            download.inputStream.withCloseable { stream -> archive = stream.bytes }
-        } finally {
-            download.disconnect()
-        }
-        def result = uploadEmbeddedApplication(Base64.getEncoder().encodeToString(archive), release.fileName as String, code, title)
-        // Версия относится к тому же релизу, из которого выбран скачанный ZIP.
-        result.version = release.version
-        // execmf/jsApi ожидает JSON-текст результата, а не объект Map.
-        return JsonOutput.toJson(result)
-    }
-
-    /**
-     * Возвращает версию текущей инсталляции Naumen.
-     *
-     * @return версия инсталляции в виде JSON-строки
-     */
-    static String getInstallationVersion() {
-        JsonOutput.toJson(Version.getVersion())
-    }
-
-    /**
-     * Проверяет наличие темы в метахранилище.
-     * При ошибке обращения к метахранилищу возвращает false.
-     *
-     * @param themeCode код темы
-     * @return true при успешном чтении темы; false при ошибке
-     */
-    static Boolean checkTheme(String themeCode) {
-      SpringContext context = SpringContext.getInstance()
-      MetaStorageService storage = context.getBean(MetaStorageService.class)
-
-      try {
-        storage.get('theme', themeCode)
-        return true
-      } catch (e) {
-        return false
-      }
-    }
-
-    /**
-     * Создаёт или обновляет клиентское встроенное приложение из ZIP в обычном Base64.
-     * Загружает файл, сохраняет приложение и переключает его состояние через сервисы платформы.
-     * При обновлении сохраняет исходный регистр кода существующего приложения.
-     * Ошибки сервисов передаются вызывающему коду; откат выполненных действий не производится.
-     *
-     * @param archiveBase64 ZIP-архив в Base64 без префикса data:
-     * @param fileName имя ZIP-файла без пути
-     * @param code код приложения
-     * @param title отображаемое название на русском и английском языках
-     * @param minHeight положительная минимальная высота приложения; по умолчанию 1000
-     * @param turnOff true для выключенного приложения; по умолчанию false
-     * @return результат с полями code, fileUuid, on и created
-     * @throws IllegalArgumentException параметры или ZIP некорректны либо существующее приложение не является клиентским
-     */
-    private static Map uploadEmbeddedApplication(String archiveBase64, String fileName, String code,
-                                  String title, Integer minHeight = 1000, Boolean turnOff = false) {
-        if (!archiveBase64?.trim()) {
-            throw new IllegalArgumentException('Не передан ZIP приложения в Base64')
-        }
-        if (!fileName?.trim() || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith('.zip') ||
-            fileName.contains('/') || fileName.contains('\\')) {
-            throw new IllegalArgumentException('fileName должен быть именем ZIP без пути')
-        }
-        if (!code?.trim() || !title?.trim()) {
-            throw new IllegalArgumentException('Необходимо указать code и title приложения')
-        }
-        if (minHeight == null || minHeight <= 0 || turnOff == null) {
-            throw new IllegalArgumentException('minHeight должен быть положительным, turnOff — true или false')
-        }
-
-        byte[] archive = Base64.getDecoder().decode(archiveBase64)
-        if (archive.length < 4 || archive[0] != 0x50 || archive[1] != 0x4b ||
-            archive[2] != 0x03 || archive[3] != 0x04) {
-            throw new IllegalArgumentException('Переданные данные не содержат непустой ZIP приложения')
-        }
-
-        SpringContext context = SpringContext.getInstance()
-        UploadService uploadService = context.getBean(UploadService.class)
-        EmbeddedApplicationService applicationService = context.getBean(EmbeddedApplicationService.class)
-        Dispatch dispatch = context.getBean(Dispatch.class)
-
-        def oldApplication = findEmbeddedApplication(applicationService, code)
-        if (oldApplication != null && !(oldApplication instanceof ClientSideApplication)) {
-            throw new IllegalArgumentException("Приложение '${code}' существует и не является клиентским ВП")
-        }
-        // При обновлении используем исходный код существующего ВП во всех действиях.
-        if (oldApplication != null) code = oldApplication.code
-
-        String fileUuid = uploadService.add(new NestedFileItem(archive, fileName, 'application/zip'), true)
-        boolean isOn = !turnOff
-        ClientSideApplication application = new ClientSideApplication()
-        application.setApplicationType(EmbeddedApplicationType.ClientSideApplication)
-        application.setClientApplicationFile(new SimpleDtObject(fileUuid, fileName, ClassFqn.parse('file')))
-        application.setFileUuid(fileUuid)
-        application.setCode(code)
-        application.setInitialHeight(minHeight)
-        application.setOn(isOn)
-        application.setTitle([new LocalizedString('ru', title), new LocalizedString('en', title)])
-
-        dispatch.execute(new SaveEmbeddedApplicationAction(application, oldApplication == null))
-        dispatch.execute(new SwitchEmbeddedApplicationAction(code, isOn))
-        return [code: code, fileUuid: fileUuid, on: isOn, created: oldApplication == null]
-    }
+private static final long RELEASE_TTL_MS = 10 * 60 * 1000L
+private static final long CONFIRMATION_TTL_MS = 60 * 60 * 1000L
+private static final int MAX_RELEASES = 100
+private static final Map<String, Map> RELEASES = new LinkedHashMap<String, Map>()
+private static String repositoryPath(String repository) {
+def match = repository =~ /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/
+if (!match.matches()) {
+throw new IllegalArgumentException('Укажите репозиторий в формате https://github.com/owner/repo')
 }
-]]></script>
+return "${match[0][1]}/${match[0][2].replaceFirst(/\.git$/, '')}".toLowerCase(java.util.Locale.ROOT)
+}
+static String getLatestApplicationRelease(String repository) {
+def release = latestRelease(repositoryPath(repository))
+if (release.error) return JsonOutput.toJson(release)
+return JsonOutput.toJson([token: release.token, version: release.version, notes: release.notes])
+}
+private static synchronized Map latestRelease(String path) {
+long now = System.currentTimeMillis()
+RELEASES.values().removeAll { now - (it.cachedAt as long) >= CONFIRMATION_TTL_MS }
+def cached = RELEASES.values().findAll { it.path == path && now - (it.cachedAt as long) < RELEASE_TTL_MS }
+.max { it.cachedAt }
+if (cached != null) return cached
+def connection = new URL("https://api.github.com/repos/${path}/releases/latest").openConnection()
+connection.setConnectTimeout(15000)
+connection.setReadTimeout(60000)
+connection.setRequestProperty('Accept', 'application/vnd.github+json')
+connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
+def release
+try {
+if (connection.responseCode == 404) {
+return [error: [code: 'NO_PUBLISHED_RELEASE', message: 'Опубликованные релизы приложения не обнаружены.']]
+}
+connection.inputStream.withCloseable { stream ->
+release = new JsonSlurper().parse(stream, 'UTF-8')
+}
+} finally {
+connection.disconnect()
+}
+def archives = release.assets.findAll { it.name?.toLowerCase(java.util.Locale.ROOT)?.endsWith('.zip') }
+if (archives.size() != 1) {
+throw new IllegalArgumentException('Последний релиз должен содержать один ZIP-asset сборки ВП')
+}
+URL downloadUrl = new URL(archives[0].browser_download_url as String)
+if (downloadUrl.protocol != 'https' || downloadUrl.host != 'github.com') {
+throw new IllegalArgumentException('Некорректная ссылка на ZIP релиза GitHub')
+}
+String token = UUID.randomUUID().toString()
+Map snapshot = [token: token, path: path, cachedAt: System.currentTimeMillis(), version: release.tag_name, notes: release.body ?: '', downloadUrl: downloadUrl.toString(), fileName: archives[0].name]
+while (RELEASES.size() >= MAX_RELEASES) RELEASES.remove(RELEASES.keySet().iterator().next())
+RELEASES[token] = snapshot
+return snapshot
+}
+private static synchronized Map confirmedRelease(String path, String token) {
+def release = RELEASES[token]
+if (release == null || release.path != path ||
+System.currentTimeMillis() - (release.cachedAt as long) >= CONFIRMATION_TTL_MS) {
+throw new IllegalArgumentException('Данные релиза устарели. Закройте окно и откройте описание обновления заново.')
+}
+return release
+}
+static Boolean checkModule(Map modules, List<String> code) {
+code.any { modules.containsKey(it) }
+}
+static Boolean checkEmbeddedApplication(String code) {
+findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
+}
+private static EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
+if (!code) return null
+def application = service.getApplication(code)
+if (application != null) return application
+return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
+}
+static String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
+String path = repositoryPath(repository)
+def release = releaseToken == null ? latestRelease(path) : confirmedRelease(path, releaseToken)
+if (release.error) return JsonOutput.toJson(release)
+URL downloadUrl = new URL(release.downloadUrl as String)
+def download = downloadUrl.openConnection()
+download.setConnectTimeout(15000)
+download.setReadTimeout(60000)
+download.setRequestProperty('User-Agent', 'NSMP-Marketplace')
+byte[] archive
+try {
+download.inputStream.withCloseable { stream -> archive = stream.bytes }
+} finally {
+download.disconnect()
+}
+def result = uploadEmbeddedApplication(Base64.getEncoder().encodeToString(archive), release.fileName as String, code, title)
+result.version = release.version
+return JsonOutput.toJson(result)
+}
+static String getInstallationVersion() {
+JsonOutput.toJson(Version.getVersion())
+}
+static Boolean checkTheme(String themeCode) {
+SpringContext context = SpringContext.getInstance()
+MetaStorageService storage = context.getBean(MetaStorageService.class)
+try {
+storage.get('theme', themeCode)
+return true
+} catch (e) {
+return false
+}
+}
+private static Map uploadEmbeddedApplication(String archiveBase64, String fileName, String code, String title, Integer minHeight = 1000, Boolean turnOff = false) {
+if (!archiveBase64?.trim()) {
+throw new IllegalArgumentException('Не передан ZIP приложения в Base64')
+}
+if (!fileName?.trim() || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith('.zip') ||
+fileName.contains('/') || fileName.contains('\\')) {
+throw new IllegalArgumentException('fileName должен быть именем ZIP без пути')
+}
+if (!code?.trim() || !title?.trim()) {
+throw new IllegalArgumentException('Необходимо указать code и title приложения')
+}
+if (minHeight == null || minHeight <= 0 || turnOff == null) {
+throw new IllegalArgumentException('minHeight должен быть положительным, turnOff — true или false')
+}
+byte[] archive = Base64.getDecoder().decode(archiveBase64)
+if (archive.length < 4 || archive[0] != 0x50 || archive[1] != 0x4b ||
+archive[2] != 0x03 || archive[3] != 0x04) {
+throw new IllegalArgumentException('Переданные данные не содержат непустой ZIP приложения')
+}
+SpringContext context = SpringContext.getInstance()
+UploadService uploadService = context.getBean(UploadService.class)
+EmbeddedApplicationService applicationService = context.getBean(EmbeddedApplicationService.class)
+Dispatch dispatch = context.getBean(Dispatch.class)
+def oldApplication = findEmbeddedApplication(applicationService, code)
+if (oldApplication != null && !(oldApplication instanceof ClientSideApplication)) {
+throw new IllegalArgumentException("Приложение '${code}' существует и не является клиентским ВП")
+}
+if (oldApplication != null) code = oldApplication.code
+String fileUuid = uploadService.add(new NestedFileItem(archive, fileName, 'application/zip'), true)
+boolean isOn = !turnOff
+ClientSideApplication application = new ClientSideApplication()
+application.setApplicationType(EmbeddedApplicationType.ClientSideApplication)
+application.setClientApplicationFile(new SimpleDtObject(fileUuid, fileName, ClassFqn.parse('file')))
+application.setFileUuid(fileUuid)
+application.setCode(code)
+application.setInitialHeight(minHeight)
+application.setOn(isOn)
+application.setTitle([new LocalizedString('ru', title), new LocalizedString('en', title)])
+dispatch.execute(new SaveEmbeddedApplicationAction(application, oldApplication == null))
+dispatch.execute(new SwitchEmbeddedApplicationAction(code, isOn))
+return [code: code, fileUuid: fileUuid, on: isOn, created: oldApplication == null]
+}
+}]]></script>
       <rest_allowed>true</rest_allowed>
     </module>
   </modules>

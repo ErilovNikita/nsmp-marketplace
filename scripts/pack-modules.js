@@ -28,6 +28,71 @@ const checksum = (code, body) => {
   return hash.replace(/^0+(?=.)/, '')
 }
 
+function stripGroovyComments(source) {
+  let result = ''
+  let i = 0
+  const len = source.length
+
+  while (i < len) {
+    const ch = source[i]
+    const next = source[i + 1]
+
+    if (ch === '/' && next === '/') {
+      i += 2
+      while (i < len && source[i] !== '\n') i++
+      continue
+    }
+
+    if (ch === '/' && next === '*') {
+      i += 2
+      while (i < len - 1 && !(source[i] === '*' && source[i + 1] === '/')) i++
+      i += 2
+      continue
+    }
+
+    if (ch === "'" || ch === '"') {
+      const triple = source.slice(i, i + 3) === ch.repeat(3)
+      const quote = triple ? ch.repeat(3) : ch
+      result += source.slice(i, i + quote.length)
+      i += quote.length
+
+      while (i < len) {
+        if (source[i] === '\\') {
+          result += source.slice(i, i + 2)
+          i += 2
+          continue
+        }
+        if (source.slice(i, i + quote.length) === quote) {
+          result += quote
+          i += quote.length
+          break
+        }
+        result += source[i]
+        i++
+      }
+      continue
+    }
+
+    result += ch
+    i++
+  }
+
+  return result
+}
+
+function minifyGroovyLite(source) {
+  return source
+    .replace(/\t/g, '')
+    .replace(/^[ ]+/gm, '')
+    .replace(/[ ]+$/gm, '')
+    .replace(/^\s*\n/gm, '')
+    .replace(/(?<!\$)\s*\{/g, ' {')
+    .replace(/[ ]{2,}/g, ' ')
+    .replace(/\s*;\s*/g, ';')
+    .replace(/,\s+/g, ', ')
+    .trim()
+}
+
 async function getModuleFiles(directory) {
   const entries = await fs.readdir(directory, { withFileTypes: true })
   const files = await Promise.all(entries.map(async entry => {
@@ -52,8 +117,12 @@ async function main() {
   }
 
   const modules = await Promise.all(files.map(async filePath => {
-    const body = await fs.readFile(filePath, 'utf8')
+    const raw = await fs.readFile(filePath, 'utf8')
     const code = path.basename(filePath, path.extname(filePath))
+
+    let body = stripGroovyComments(raw)
+    body = minifyGroovyLite(body)
+
     const hash = checksum(code, body)
 
     return [
