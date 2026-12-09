@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import type { ItemProps } from "./components/Item"
-import CatalogSection from "./components/CatalogSection.vue"
+import { CatalogSection } from "./components/CatalogSection"
 import { ItemType } from "./components/Item/types"
 import { loadCatalog } from "./services/catalog"
 import { nsmp } from "./services/nsmp"
@@ -30,6 +30,8 @@ const tabs = ref<Record<string, TabItem>>({
     badge: 0,
   },
 });
+
+const solutionTypes = Object.values(ItemType).filter(type => type !== ItemType.Development)
 
 const all = ref<ItemProps[]>([])
 const loading = ref(true)
@@ -78,6 +80,7 @@ onMounted(async () => {
       <template #solutions>
         <CatalogSection
           :items="solutions"
+          :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
           empty-message="В каталоге пока нет решений."
@@ -87,6 +90,7 @@ onMounted(async () => {
       <template #installed>
         <CatalogSection
           :items="installed"
+          :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
           :available="canDetectInstalled"
@@ -98,6 +102,8 @@ onMounted(async () => {
       <template #devtools>
         <CatalogSection
           :items="devtools"
+          :show-type-filter="false"
+          :show-installation-columns="false"
           :loading="loading"
           :error="error"
           empty-message="В каталоге пока нет пакетов для разработчиков."
