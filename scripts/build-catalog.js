@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { parseDocument } from 'yaml'
+import { isScalar, isSeq, parseDocument } from 'yaml'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const types = ['module', 'application', 'theme', 'customization', 'development']
@@ -26,7 +26,7 @@ function validate(item) {
       throw new Error(`${field} должен быть непустой строкой`)
     }
   }
-  for (const field of ['tags', 'features', 'modules']) {
+  for (const field of ['tags', 'features', 'modules', 'supportedVersions']) {
     if (item[field] !== undefined && (!Array.isArray(item[field]) || !item[field].every(isText))) {
       throw new Error(`${field} должен быть массивом непустых строк`)
     }
@@ -64,6 +64,15 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
     try {
       const document = parseDocument(await fs.readFile(file, 'utf8'))
       if (document.errors.length) throw new Error(document.errors.map(error => error.message).join('\n'))
+      // Preserve the original spelling of numeric versions (e.g. 4.10).
+      const supportedVersions = document.get('supportedVersions', true)
+      if (isSeq(supportedVersions)) {
+        for (const version of supportedVersions.items) {
+          if (isScalar(version) && typeof version.value === 'number' && Number.isFinite(version.value)) {
+            version.value = version.source
+          }
+        }
+      }
       const item = document.toJS({ maxAliasCount: 100 })
       validate(item)
       const folder = path.relative(directory, file).split(path.sep)[0]
@@ -77,7 +86,7 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
       if (ids.has(item.id)) throw new Error(`повторяющийся id: ${item.id}`)
       ids.add(item.id)
       const { schemaVersion, ...data } = item
-      items.push({ ...data, type: itemType })
+      items.push({ ...data, type: itemType, supportedVersions: data.supportedVersions ?? [] })
     } catch (error) {
       throw new Error(`${path.relative(rootDir, file)}: ${error.message}`)
     }

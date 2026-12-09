@@ -4,9 +4,17 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="d7d8d93f6a2b783f19d4240e413d2b5ea6e2a12c6281bbb00df20bdec0d42c04"><![CDATA[Boolean checkModule(List<String> code) {
+      <script checksum="cfe6c5759bbfe8d652fc8d6f33ba66ccea10b7a11fe2f9b926b3bceeb65ef43c"><![CDATA[import ru.naumen.core.server.Version
+import groovy.json.JsonOutput
+
+Boolean checkModule(List<String> code) {
     code.any { (modules as Map).containsKey(it) }
-}]]></script>
+}
+
+String getInstallationVersion() {
+    JsonOutput.toJson(Version.getVersion())
+}
+]]></script>
       <rest_allowed>true</rest_allowed>
     </module>
   </modules>

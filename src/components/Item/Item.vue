@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import type { ItemProps } from './types'
+    import { ItemType } from './types'
     import { CodeIcon, ChangeRespIcon, RightIcon } from 'nsmp-icons/vue'
 
     defineOptions({
@@ -42,6 +43,10 @@
                 <span v-if="props.version" class="item__version">
                     <span class="item__version-label">Версия</span>
                     <span class="item__version-value">{{ props.version }}</span>
+                </span>
+                <span v-if="props.type !== ItemType.Development" class="item__status" :class="props.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
+                    <span class="item__status-dot" aria-hidden="true"></span>
+                    <span>{{ props.supported ? 'Совместимо' : 'Поддержка не подтверждена' }}</span>
                 </span>
                 <span v-if="props.update" class="item__status item__status--update">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Доступно обновление</span>
@@ -241,6 +246,8 @@
         background: var(--item-status-color);
     }
     .item__status--installed { --item-status-color: #299568; }
+    .item__status--supported { --item-status-color: #299568; }
+    .item__status--unconfirmed { --item-status-color: #999; }
     .item__status--update { --item-status-color: #c28a28; }
     .item__button {
         flex-shrink: 0;

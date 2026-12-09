@@ -8,6 +8,8 @@ export interface ItemProps {
     repository?: string;
     license?: string;
     version?: string;
+    supportedVersions?: string[];
+    supported: boolean;
     type?: ItemType;
     tags?: ItemTag[];
     features?: string[];

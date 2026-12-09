@@ -1,5 +1,9 @@
 schemaVersion: 1
 
+supportedVersions: 
+  - 4.20
+  - 4.21
+
 id: nsmp-web-api-components
 type: module
 name: WebApiComponents

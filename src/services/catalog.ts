@@ -1,6 +1,6 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
-import { checkModule } from './nsmp'
+import { checkModule, checkSupportedVersion, getInstallationVersion } from './nsmp'
 
 const types = {
   application: ItemType.Application,
@@ -36,6 +36,7 @@ interface CatalogItem {
   repository?: string
   license?: string
   version?: string
+  supportedVersions?: string[]
   tags?: (keyof typeof tags)[]
   features?: string[]
   installation?: {
@@ -58,8 +59,15 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
     throw new Error('Неподдерживаемый формат каталога')
   }
 
+  const installationVersion = !import.meta.env.DEV && buildIn
+    ? await getInstallationVersion()
+    : undefined
+
   return Promise.all(catalog.items.map(async item => {
-    if (!Object.hasOwn(types, item.type)
+    if ((item.supportedVersions !== undefined
+      && (!Array.isArray(item.supportedVersions)
+        || !item.supportedVersions.every(version => typeof version === 'string' && version.trim().length > 0)))
+      || !Object.hasOwn(types, item.type)
       || (item.tags ?? []).some(tag => !Object.hasOwn(tags, tag))
       || (item.installation && !Object.hasOwn(installationModes, item.installation.mode))) {
       throw new Error(`Некорректные значения в объекте каталога: ${item.id}`)
@@ -76,6 +84,10 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
       repository: item.repository,
       license: item.license,
       version: item.version,
+      supportedVersions: item.supportedVersions ?? [],
+      supported: installationVersion === undefined
+        ? false
+        : checkSupportedVersion(installationVersion, item.supportedVersions),
       features: item.features,
       type: types[item.type],
       tags: item.tags?.map(tag => tags[tag]),

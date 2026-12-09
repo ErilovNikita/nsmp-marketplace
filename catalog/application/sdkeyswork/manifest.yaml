@@ -1,5 +1,10 @@
 schemaVersion: 1
 
+supportedVersions: 
+  - 4.19
+  - 4.20
+  - 4.21
+
 id: sdkeyswork
 type: application
 name: KeysWork

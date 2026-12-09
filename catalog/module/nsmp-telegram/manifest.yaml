@@ -1,5 +1,11 @@
 schemaVersion: 1
 
+supportedVersions: 
+  - 4.18
+  - 4.19
+  - 4.20
+  - 4.21
+
 id: nsmp-telegram
 type: module
 name: NSMP Telegram
