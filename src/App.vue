@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import { ItemComponent, type ItemProps } from "./components/Item"
+import { ItemType } from "./components/Item/types"
 import { loadCatalog } from "./services/catalog"
 import { nsmp } from "./services/nsmp"
 import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
@@ -11,9 +12,9 @@ const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
 const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
 const tabs = ref<Record<string, TabItem>>({
-  overview: {
-    key: 'overview',
-    label: 'Каталог',
+  solutions: {
+    key: 'solutions',
+    label: 'Решения',
     badge: 0,
   },
   installed: {
@@ -22,16 +23,18 @@ const tabs = ref<Record<string, TabItem>>({
     badge: 0,
     disabled: !canDetectInstalled,
   },
-  // update: {
-  //   key: 'update',
-  //   label: 'Обновления',
-  //   badge: 0,
-  // },
+  devtools: {
+    key: 'devtools',
+    label: 'Для разработчиков',
+    badge: 0,
+  },
 });
 
 const all = ref<ItemProps[]>([])
 const loading = ref(true)
 const error = ref('')
+const solutions = computed(() => all.value.filter(item => item.item.type !== ItemType.Development))
+const devtools = computed(() => all.value.filter(item => item.item.type === ItemType.Development))
 const installed = computed(() => all.value.filter(item => item.state.installed))
 
 async function refreshCatalog() {
@@ -39,8 +42,9 @@ async function refreshCatalog() {
   error.value = ''
   try {
     all.value = await loadCatalog(buildIn.value)
-    tabs.value.overview!.badge = all.value.length
+    tabs.value.solutions!.badge = solutions.value.length
     tabs.value.installed!.badge = installed.value.length
+    tabs.value.devtools!.badge = devtools.value.length
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Не удалось загрузить каталог'
   } finally {
@@ -70,16 +74,16 @@ onMounted(async () => {
 <template>
   <ConfigProvider>
     <Tabs :items="Object.values(tabs)">
-      <template #overview>
+      <template #solutions>
         <div class="section">
           <p v-if="loading" role="status">Загрузка каталога…</p>
           <div v-else-if="error" role="alert">
             <p>{{ error }}</p>
             <button type="button" @click="refreshCatalog">Повторить загрузку</button>
           </div>
-          <p v-else-if="!all.length">В каталоге пока нет объектов.</p>
+          <p v-else-if="!solutions.length">В каталоге пока нет решений.</p>
           <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in all" :key="item.item.id">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in solutions" :key="item.item.id">
               <ItemComponent v-bind="item" />
             </a-col>
           </a-row>
@@ -101,8 +105,20 @@ onMounted(async () => {
           </a-row>
         </div>
       </template>
-      <template #update>
-        <div class="section">Доступные обновления.</div>
+      <template #devtools>
+        <div class="section">
+          <p v-if="loading" role="status">Загрузка каталога…</p>
+          <div v-else-if="error" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
+          </div>
+          <p v-else-if="!devtools.length">В каталоге пока нет пакетов для разработчиков.</p>
+          <a-row v-else class="item-list" :gutter="[16,16]">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in devtools" :key="item.item.id">
+              <ItemComponent v-bind="item" />
+            </a-col>
+          </a-row>
+        </div>
       </template>
     </Tabs>
   </ConfigProvider>
