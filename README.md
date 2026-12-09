@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://erilovnikita.github.io/nsmp-marketplace/">
-    <img src="https://img.shields.io/badge/Открыть_Marketplace_онлайн-2563EB?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Открыть онлайн версию" />
+    <img src="https://img.shields.io/badge/Открыть_онлайн_версию-2563EB?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Открыть онлайн версию" />
   </a>
 </p>
 
