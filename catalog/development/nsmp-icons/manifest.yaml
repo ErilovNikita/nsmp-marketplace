@@ -1,0 +1,28 @@
+schemaVersion: 1
+
+id: nsmp-icons
+type: development
+name: nsmp-icons
+
+summary: SVG-иконки и готовые Vue-компоненты для приложений NSMP.
+description: >-
+  Набор иконок для интерфейсов NSMP. Поддерживает импорт отдельных SVG и компонентов Vue
+  3 с настройкой цвета и размеров. В сборку попадают только используемые иконки.
+
+author: ErilovNikita
+repository: https://github.com/ErilovNikita/nsmp-icons
+license: MIT
+
+tags:
+  - interface
+
+features:
+  - Именованный импорт SVG-иконок
+  - Компоненты Vue 3 через nsmp-icons/vue
+  - Настройка цвета и размеров иконок
+
+installation:
+  mode: manual
+  instructions: |-
+    В проекте приложения выполните npm install nsmp-icons.
+    Импортируйте SVG из nsmp-icons или Vue-компоненты из nsmp-icons/vue.

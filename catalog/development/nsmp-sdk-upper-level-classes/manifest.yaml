@@ -1,0 +1,29 @@
+schemaVersion: 1
+
+id: nsmp-sdk-upper-level-classes
+type: development
+name: NSMP SDK Upper Level Classes
+
+summary: Заготовки классов скриптового API NSMP для автодополнения в IDE.
+description: >-
+  Библиотека описаний верхнеуровневых классов API и основных зависимостей NSMP. Помогает
+  писать скрипты с подсказками IDE. Классы не содержат реализации: выполнение скриптов
+  возможно только внутри NSMP. В README указана адаптация для версии 4.20.*.
+
+author: exeki
+repository: https://github.com/exeki/nsmp.sdk.upper_level_classes
+
+tags:
+  - infrastructure
+
+features:
+  - Описания верхнеуровневых классов скриптового API
+  - Автодополнение при написании скриптов в IDE
+  - Справочная документация классов API
+
+installation:
+  mode: manual
+  instructions: |-
+    Подключите библиотеку к локальному проекту разработки скриптов.
+    Используйте описания классов для подсказок IDE; выполняйте скрипты в NSMP.
+    Документация API: https://exeki.github.io/nsmp.sdk.upper_level_classes/.

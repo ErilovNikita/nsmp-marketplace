@@ -1,0 +1,24 @@
+schemaVersion: 1
+
+id: nsmp-create-app
+type: development
+name: "@nsmp/create-app"
+
+summary: CLI для создания шаблонов встроенных приложений NSMP.
+description: >-
+  Генератор заготовок встроенных приложений с настройками для начала разработки.
+  Страница пакета и инструкции: https://www.npmjs.com/package/@nsmp/create-app.
+
+tags:
+  - automation
+
+features:
+  - Создание проекта встроенного приложения из командной строки
+  - Настроенная заготовка для начала разработки
+
+installation:
+  mode: manual
+  instructions: |-
+    Запустите npx @nsmp/create-app my-app и следуйте подсказкам CLI.
+    Дальнейшие команды разработки и сборки смотрите в README созданного проекта.
+    Требования и документация: https://www.npmjs.com/package/@nsmp/create-app.

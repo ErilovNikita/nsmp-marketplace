@@ -1,0 +1,32 @@
+schemaVersion: 1
+
+id: nsmp-sdk-global-variables
+type: development
+name: NSMP SDK Global Variables
+
+summary: Подсказки IDE для глобальных переменных скриптов NSMP.
+description: >-
+  Классы-плейсхолдеры описывают переменные контекста и объекты API, включая subject,
+  user, api и utils. Статические импорты позволяют IDE распознавать глобальные
+  переменные, предлагать автодополнение и навигацию при разработке скриптов.
+
+author: exeki
+repository: https://github.com/exeki/nsmp.sdk.global_variables
+
+tags:
+  - infrastructure
+
+features:
+  - Описания глобальных API-объектов и переменных контекста
+  - Переменные почтовых обработчиков, контроллеров и планировщика
+  - Автодополнение и навигация через статические импорты
+
+installation:
+  mode: manual
+  instructions: |-
+    Добавьте GitHub Packages репозиторий https://maven.pkg.github.com/exeki/*
+    в конфигурацию Gradle с учётными данными GITHUB_USERNAME и GITHUB_TOKEN.
+    Подключите зависимость ru.kazantsev.nsmp.sdk:global_variables,
+    выбрав актуальную версию по README репозитория.
+    Добавьте статические импорты плейсхолдеров в скрипты. Чтобы сохранять эти
+    импорты при переносе в NSMP, установите модуль sdkPlaceholderNsmp.groovy.

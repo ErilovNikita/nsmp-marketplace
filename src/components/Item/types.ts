@@ -33,6 +33,7 @@ export enum ItemTag {
     Security = "Безопасность",
     Infrastructure = "Инфраструктура",
     Interface = "Интерфейс",
+    Development = "Разработка",
 }
 
 export enum ItemInstallType {

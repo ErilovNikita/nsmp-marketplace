@@ -1,0 +1,35 @@
+schemaVersion: 1
+
+id: nsmp-sdk-intellij-plugin
+type: development
+name: NSMP SDK IntelliJ Plugin
+
+summary: Плагин JetBrains IDE для работы с исходниками и скриптами NSMP.
+description: >-
+  Связывает проект в IDE с инсталляцией NSMP: синхронизирует модули, скрипты и
+  конфигурации импортов, сравнивает версии и выполняет Groovy-код на сервере.
+  Предоставляет локальный HTTP-сервер для интеграции с другими инструментами SDK.
+
+author: exeki
+repository: https://github.com/exeki/nsmp.sdk.intellij_plugin
+license: MIT
+
+tags:
+  - automation
+  - integration
+
+features:
+  - Синхронизация исходников через pull, push и sync check
+  - Работа с модулями, скриптами и advImport
+  - Выполнение Groovy-скриптов на инсталляции из IDE
+  - Сравнение локальной, удалённой и синхронизированной версий
+
+installation:
+  mode: manual
+  instructions: |-
+    Требуется IDE на IntelliJ Platform 2025.2.4+ и доступ к инсталляции NSMP.
+    Скачайте плагин из Releases и установите через Plugins → Install plugin from disk.
+    Установите на инсталляцию модули web_api_components и sdk_controller
+    по ссылкам из README плагина.
+    В Settings → Tools → NSMP SDK добавьте инсталляцию и access key,
+    выберите инсталляцию в настройках проекта и выполните первый pull.

@@ -1,0 +1,30 @@
+schemaVersion: 1
+
+id: nsmp-web-api-components
+type: module
+name: WebApiComponents
+
+summary: Библиотека для разработки HTTP-контроллеров на платформе NSMP.
+description: >-
+  Упрощает обработку запросов в Groovy-контроллерах NSMP. Объединяет проверки запроса и
+  пользователя, чтение параметров и тела запроса, формирование ответа и обработку ошибок
+  с HTTP-статусами.
+
+author: exeki
+repository: https://github.com/exeki/nsmp.modules.web_api_components
+
+tags:
+  - integration
+
+features:
+  - Обработка запросов через RequestProcessor
+  - Проверки пользователя и метаданных запроса через Preferences
+  - Типизированное чтение параметров, заголовков и тела запроса
+  - Формирование ответов и HTTP-ошибок через WebApiUtilities и WebApiException
+
+installation:
+  mode: manual
+  instructions: |-
+    Добавьте исходники библиотеки в модули вашей инсталляции NSMP.
+    Подключите классы библиотеки в Groovy-контроллере и настройте RequestProcessor.
+    Примеры обработки запросов и настройки приведены в README репозитория.
