@@ -104,12 +104,47 @@ class NsmpApplications {
 
   async installedVersions(codes: string[]): Promise<Record<string, string | null>> {
     const response = await this.transport.call('getInstalledApplicationVersions', codes)
-    const result = Array.isArray(response) ? response[0] : response
+    let result = Array.isArray(response) ? response[0] : response
+    console.info('[Marketplace updates]', 'Формат ответа getInstalledApplicationVersions', {
+      wrappedInArray: Array.isArray(response),
+      resultType: result === null ? 'null' : typeof result,
+    })
+    if (typeof result === 'string') result = JSON.parse(result)
     if (typeof result !== 'object' || result === null || Array.isArray(result)
       || !Object.values(result).every(value => value === null || typeof value === 'string')) {
       throw new Error('Некорректный ответ получения установленных версий')
     }
     return result as Record<string, string | null>
+  }
+
+  async releaseTags(repository: string, token: string): Promise<string[]> {
+    if (!token.trim()) throw new Error('Для проверки обновлений необходим токен GitHub')
+    const response = await this.transport.call('getApplicationReleaseTags', repository, token.trim())
+    // execmf может вернуть и готовый список тегов, и список внутри обёртки ответа.
+    // Нельзя безусловно брать response[0]: первый тег не является JSON-документом.
+    let result: unknown = response
+    if (Array.isArray(result) && result.length === 1) {
+      const first: unknown = result[0]
+      if (Array.isArray(first) || (typeof first === 'string' && first.trimStart().startsWith('['))) {
+        result = first
+      }
+    }
+    console.info('[Marketplace updates]', 'Формат ответа getApplicationReleaseTags', {
+      responseType: Array.isArray(response) ? 'array' : typeof response,
+      resultType: Array.isArray(result) ? 'array' : typeof result,
+    })
+    if (typeof result === 'string') {
+      try {
+        result = JSON.parse(result)
+      } catch {
+        throw new Error('Некорректный JSON в ответе получения релизов GitHub')
+      }
+    }
+    if (!Array.isArray(result) || !result.every(tag => typeof tag === 'string')) {
+      throw new Error('Некорректный ответ получения релизов GitHub')
+    }
+    console.info('[Marketplace updates]', 'Получены теги релизов GitHub', { repository, tags: result })
+    return result
   }
 
   async exists(code: string): Promise<boolean> {

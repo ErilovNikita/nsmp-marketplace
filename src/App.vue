@@ -26,6 +26,7 @@ const {
         <CatalogSection
           :items="solutions"
           :show-user-repositories="!!parameters?.githubToken?.trim()"
+          :show-update-status="!!parameters?.githubToken?.trim()"
           :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
@@ -37,6 +38,7 @@ const {
         <CatalogSection
           :items="installed"
           :show-user-repositories="!!parameters?.githubToken?.trim()"
+          :show-update-status="!!parameters?.githubToken?.trim()"
           :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
@@ -50,6 +52,7 @@ const {
         <CatalogSection
           :items="devtools"
           :show-user-repositories="!!parameters?.githubToken?.trim()"
+          :show-update-status="!!parameters?.githubToken?.trim()"
           :show-type-filter="false"
           :show-installation-columns="false"
           :loading="loading"

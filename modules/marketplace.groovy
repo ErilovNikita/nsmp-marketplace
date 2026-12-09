@@ -68,6 +68,49 @@ String installEmbeddedApplication(String repository, String code, String title, 
     response
 }
 
+/** Проверяет релизы с сервера NSMP, всегда с переданным токеном GitHub. */
+String getApplicationReleaseTags(String repository, String githubToken) {
+    MarketplaceGitHubReleases.getTags(repository, githubToken)
+}
+
+/** Отдельный транспорт проверки версий не использует анонимный кеш установщика. */
+class MarketplaceGitHubReleases {
+    static String getTags(String repository, String githubToken) {
+        String token = githubToken?.trim()
+        if (!token) throw new IllegalArgumentException('Для проверки обновлений необходим токен GitHub')
+        def match = repository =~ /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/
+        if (!match.matches()) throw new IllegalArgumentException('Некорректный репозиторий GitHub')
+        String owner = match[0][1]
+        String repo = match[0][2].replaceFirst(/\.git$/, '')
+        def connection = new URL("https://api.github.com/repos/${owner}/${repo}/releases?per_page=100").openConnection()
+        connection.setConnectTimeout(15000)
+        connection.setReadTimeout(60000)
+        connection.setInstanceFollowRedirects(false)
+        connection.setRequestProperty('Accept', 'application/vnd.github+json')
+        connection.setRequestProperty('X-GitHub-Api-Version', '2022-11-28')
+        connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
+        connection.setRequestProperty('Authorization', 'Bearer ' + token)
+        try {
+            int status = connection.responseCode
+            if (status != 200) {
+                String requestId = connection.getHeaderField('X-GitHub-Request-Id') ?: 'unknown'
+                // Не возвращаем тело или исключения транспорта: они могут содержать токен.
+                throw new IllegalStateException("GitHub server request failed: HTTP ${status}; request ID: ${requestId}")
+            }
+            def releases
+            connection.inputStream.withCloseable { stream ->
+                releases = new JsonSlurper().parse(stream, 'UTF-8')
+            }
+            if (!(releases instanceof List)) throw new IllegalStateException('Некорректный ответ списка релизов GitHub')
+            return JsonOutput.toJson(releases.findAll {
+                !it.draft && !it.prerelease && it.tag_name instanceof String
+            }.collect { it.tag_name })
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
 /** Возвращает известные версии приложений, установленных через Marketplace. */
 String getInstalledApplicationVersions(List<String> codes) {
     JsonOutput.toJson(codes.collectEntries { code -> [(code): MarketplaceApplicationVersions.get(api.keyValue, code)] })

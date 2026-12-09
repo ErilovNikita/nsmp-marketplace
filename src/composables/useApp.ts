@@ -49,6 +49,17 @@ export function useApp() {
     loading.value = true
     error.value = ''
     try {
+      if (canDetectInstalled) {
+        try {
+          parameters.value = await nsmp.applications.getParameters()
+        } catch (cause) {
+          console.warn('[Marketplace updates]', 'Не удалось получить параметры приложения; проверка обновлений будет пропущена', {
+            errorType: cause instanceof Error ? cause.name : typeof cause,
+          })
+          // Параметры необязательны: каталог работает и без проверки обновлений.
+          parameters.value = undefined
+        }
+      }
       all.value = await loadCatalog(buildIn.value, parameters.value)
       tabs.value.solutions!.badge = solutions.value.length
       tabs.value.installed!.badge = installed.value.length
@@ -61,14 +72,6 @@ export function useApp() {
   }
 
   onMounted(async () => {
-    if (canDetectInstalled) {
-      try {
-        parameters.value = await nsmp.applications.getParameters()
-      } catch {
-        // Параметры необязательны: каталог работает и без проверки обновлений.
-        parameters.value = undefined
-      }
-    }
     void refreshCatalog()
 
     try {

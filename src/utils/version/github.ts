@@ -2,6 +2,7 @@ import type { GitHubRelease, GitHubVersionOptions } from './types'
 
 /**
  * Получает теги опубликованных стабильных релизов публичного репозитория GitHub.
+ * Запросы выполняются только с токеном, без анонимных повторов.
  * Черновики и prerelease-релизы не включаются в результат.
  *
  * @param options Владелец и имя публичного репозитория GitHub.
@@ -21,7 +22,20 @@ export const getGitHubReleaseTags = async ({
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   }
-  if (token?.trim()) headers.Authorization = `Bearer ${token.trim()}`
+  const credential = token?.trim()
+  if (!credential) throw new Error('Для проверки обновлений необходим токен GitHub')
+  const redact = (message: string) => credential ? message.split(credential).join('[REDACTED]') : message
+  headers.Authorization = `Bearer ${credential}`
+
+  console.info('[Marketplace updates]', 'Формат токена для запроса GitHub', {
+    repository: `${owner}/${repo}`,
+    hasToken: !!credential,
+    hasAuthorizationPrefix: /^(Bearer|token)\s/i.test(credential ?? ''),
+    hasQuotes: /^["']|["']$/.test(credential ?? ''),
+    hasWhitespace: /\s/.test(credential ?? ''),
+    looksMasked: /[*•●]{3,}/.test(credential ?? ''),
+    recognizedTokenFormat: /^(gh[pousr]_|github_pat_)/.test(credential ?? ''),
+  })
 
   try {
     const url = new URL(
@@ -30,9 +44,25 @@ export const getGitHubReleaseTags = async ({
     )
     url.searchParams.set('per_page', '100')
 
-    const response = await fetch(url, { headers })
+    const response = await fetch(url, { headers, cache: 'no-store', credentials: 'omit' })
     if (!response.ok) {
-      throw new Error(`${response.status} ${response.statusText}`.trim())
+      let detail = ''
+      try {
+        const body: unknown = await response.json()
+        if (typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string') {
+          detail = redact(body.message)
+        }
+      } catch {
+        // Не-JSON ответ не должен скрывать исходный HTTP-статус.
+      }
+      console.warn('[Marketplace updates]', 'GitHub отклонил запрос релизов', {
+        repository: `${owner}/${repo}`,
+        status: response.status,
+        message: detail,
+        requestId: response.headers.get('x-github-request-id'),
+      })
+      const status = `${response.status} ${response.statusText}`.trim()
+      throw new Error(`${status}${detail ? `: ${detail}` : ''}`)
     }
 
     const data: unknown = await response.json()
@@ -43,6 +73,6 @@ export const getGitHubReleaseTags = async ({
       .map(release => release.tag_name as string)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    throw new Error(`Failed to get GitHub releases: ${message}`)
+    throw new Error(`Failed to get GitHub releases: ${redact(message)}`)
   }
 }

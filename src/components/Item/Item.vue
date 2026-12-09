@@ -2,6 +2,7 @@
     import { computed, ref } from 'vue'
     import ItemDetails from './ItemDetails.vue'
     import type { ItemProps } from './types'
+    import { getItemStatus } from './status'
     import { ItemType, iconsByType } from './types'
     import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
     import { nsmp } from '../../services/nsmp'
@@ -61,7 +62,7 @@
                     <span class="item__status-dot" aria-hidden="true"></span><span>Доступно обновление</span>
                 </span>
                 <span v-else-if="showInstallationState && props.state.installed" class="item__status item__status--installed">
-                    <span class="item__status-dot" aria-hidden="true"></span><span>Установлено</span>
+                    <span class="item__status-dot" aria-hidden="true"></span><span>{{ getItemStatus(props.state) }}</span>
                 </span>
             </div>
             <Button type="primary" class="item__button" :icon="HintIcon" @click="detailsOpen = true">Подробнее</Button>

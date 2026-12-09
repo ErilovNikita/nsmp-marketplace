@@ -149,6 +149,11 @@ export const getLastVersion = async (source: VersionSource): Promise<string> => 
     ? await getGitHubReleaseTags(source)
     : await getGitLabReleaseTags(source)
 
+  return getLatestStableVersion(tags)
+}
+
+/** Выбирает последнюю стабильную версию из тегов, полученных любым транспортом. */
+export const getLatestStableVersion = (tags: string[]): string => {
   const validTags = tags.filter(tag => {
     try {
       const version = parseVersion(tag)
@@ -159,7 +164,7 @@ export const getLastVersion = async (source: VersionSource): Promise<string> => 
   })
 
   if (validTags.length === 0) {
-    throw new Error(`No valid release versions found in ${source.service}`)
+    throw new Error(`No valid stable release versions found`)
   }
 
   const latestTag = validTags.reduce(

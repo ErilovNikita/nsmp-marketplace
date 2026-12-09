@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
 import { ItemType } from '../Item/types'
+import { getItemStatus } from '../Item/status'
 import type { ItemProps } from '../Item'
 import type { CatalogSectionProps } from './types'
 import { nsmp } from '../../services/nsmp'
@@ -59,6 +60,9 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
       { title: 'Совместимость', dataIndex: 'compatibility', key: 'compatibility' },
       { title: 'Статус', dataIndex: 'status', key: 'status' },
     ] : []),
+    ...(props.showInstallationColumns && props.showUpdateStatus ? [
+      { title: 'Обновление', dataIndex: 'update', key: 'update' },
+    ] : []),
   ].map(column => {
     const key = column.dataIndex
     if (!key) return column
@@ -84,8 +88,13 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
       ? '—' : entry.state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
     compatibilityTone: entry.item.type === ItemType.Development
       ? undefined : entry.state.supported ? 'success' : 'neutral',
-    statusTone: entry.state.updateAvailable ? 'warning' : entry.state.installed ? 'success' : 'neutral',
-    status: entry.state.updateAvailable ? 'Доступно обновление' : entry.state.installed ? 'Установлено' : 'Не установлено',
+    statusTone: entry.state.installed ? 'success' : 'neutral',
+    status: entry.state.installed ? 'Установлено' : 'Не установлено',
+    update: entry.item.type !== ItemType.Application || !entry.state.installed ? '—'
+      : entry.state.updateChecked || entry.state.updateAvailable ? getItemStatus(entry.state) : 'Не удалось проверить',
+    updateError: entry.item.type === ItemType.Application ? entry.state.updateError : undefined,
+    updateTone: entry.item.type !== ItemType.Application || !entry.state.installed ? undefined
+      : entry.state.updateAvailable ? 'warning' : entry.state.updateChecked ? 'success' : 'neutral',
   })))
 
   watch(rows, visibleRows => {

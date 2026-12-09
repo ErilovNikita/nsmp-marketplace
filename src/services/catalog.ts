@@ -2,7 +2,7 @@ import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
 import { nsmp } from './nsmp'
 import type { ApplicationParameters } from './nsmp'
-import { compareVersions, getLastVersion } from '../utils/version'
+import { compareVersions, getLatestStableVersion } from '../utils/version'
 
 const types = {
   application: ItemType.Application,
@@ -68,15 +68,35 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
     : undefined
 
   const token = parameters?.githubToken?.trim()
+  const logPrefix = '[Marketplace updates]'
+  const errorMessage = (cause: unknown) => {
+    const message = cause instanceof Error ? cause.message : String(cause)
+    return token ? message.split(token).join('[REDACTED]') : message
+  }
+  console.info(logPrefix, 'Условия проверки обновлений', {
+    hasGithubToken: !!token,
+    development: import.meta.env.DEV,
+    embedded: buildIn,
+    applicationIds: catalog.items.filter(item => item.type === 'application').map(item => item.id),
+  })
   let installedVersions: Record<string, string | null> = {}
+  let installedVersionsError: string | undefined
   if (token && !import.meta.env.DEV && buildIn) {
     try {
+      console.info(logPrefix, 'Запрос getInstalledApplicationVersions')
       installedVersions = await nsmp.applications.installedVersions(
         catalog.items.filter(item => item.type === 'application').map(item => item.id),
       )
-    } catch {
+      console.info(logPrefix, 'Получены установленные версии', installedVersions)
+    } catch (cause) {
+      console.warn(logPrefix, 'Ошибка getInstalledApplicationVersions', errorMessage(cause))
+      installedVersionsError = 'Не удалось получить установленные версии. Проверьте версию серверного модуля marketplace.'
       // Старый контроллер или недоступное хранилище не блокируют каталог.
     }
+  } else {
+    console.info(logPrefix, 'Получение установленных версий пропущено', {
+      reason: !token ? 'Нет токена GitHub' : import.meta.env.DEV ? 'Режим разработки' : 'Приложение открыто вне NSMP',
+    })
   }
   const releases = new Map<string, Promise<string>>()
 
@@ -100,20 +120,45 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
     }
 
     let updateAvailable = false
+    let updateChecked = false
+    let updateError: string | undefined
     const currentVersion = installedVersions[item.id]
-    if (token && installed && item.type === 'application' && currentVersion && item.repository) {
-      const match = item.repository.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/i)
-      if (match) {
+    if (token && installed && item.type === 'application') {
+      updateError = installedVersionsError
+        ?? (!currentVersion ? 'Установленная версия неизвестна. Переустановите приложение через Marketplace, чтобы сохранить версию.' : undefined)
+      const match = item.repository?.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/i)
+      if (!match && !updateError) updateError = 'Не указан репозиторий GitHub.'
+      if (match && currentVersion && !installedVersionsError) {
         try {
           const owner = match[1]!
           const repo = match[2]!.replace(/\.git$/i, '')
           const key = `${owner}/${repo}`.toLowerCase()
-          if (!releases.has(key)) releases.set(key, getLastVersion({ service: 'github', owner, repo, token }))
-          updateAvailable = compareVersions(currentVersion, await releases.get(key)!) < 0
-        } catch {
+          const cached = releases.has(key)
+          console.info(logPrefix, 'Получение релизов GitHub через сервер NSMP с токеном', { id: item.id, repository: key, currentVersion, cached })
+          if (!cached) releases.set(key, nsmp.applications.releaseTags(item.repository!, token).then(getLatestStableVersion))
+          const latestVersion = await releases.get(key)!
+          updateAvailable = compareVersions(currentVersion, latestVersion) < 0
+          console.info(logPrefix, 'Версии сравнены', { id: item.id, currentVersion, latestVersion, updateAvailable })
+          updateChecked = true
+        } catch (cause) {
+          updateError = errorMessage(cause)
+          console.warn(logPrefix, 'Ошибка проверки версии приложения', { id: item.id, currentVersion, error: updateError })
           // Ошибки GitHub и неизвестные форматы версий не блокируют остальные пакеты.
         }
       }
+    }
+
+    if (item.type === 'application') {
+      console.info(logPrefix, 'Итог проверки приложения', {
+        id: item.id,
+        installed,
+        currentVersion: currentVersion ?? null,
+        updateChecked,
+        updateAvailable,
+        reason: updateChecked ? undefined : updateError
+          ?? (!token ? 'Нет токена GitHub' : import.meta.env.DEV ? 'Режим разработки'
+            : !buildIn ? 'Приложение открыто вне NSMP' : !installed ? 'Приложение не установлено' : 'Проверка не выполнена'),
+      })
     }
 
     return {
@@ -150,6 +195,8 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
           ? false
           : nsmp.versions.isSupported(installationVersion, item.supportedVersions),
         updateAvailable,
+        updateChecked,
+        updateError,
       },
     }
   }))

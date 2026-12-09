@@ -43,6 +43,9 @@ export interface ItemState {
     supported: boolean;
     installed: boolean;
     updateAvailable: boolean;
+    /** Версия успешно проверена через GitHub. */
+    updateChecked?: boolean;
+    updateError?: string;
 }
 
 export interface ItemProps {

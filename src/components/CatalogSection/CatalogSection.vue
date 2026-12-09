@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<CatalogSectionProps>(), {
   filterTypes: () => Object.values(ItemType),
   showTypeFilter: true,
   showInstallationColumns: true,
+  showUpdateStatus: false,
   showUserRepositories: false,
   available: true,
   unavailableMessage: '',
@@ -104,9 +105,10 @@ defineEmits<CatalogSectionEmits>()
           <img v-if="record.logo" :src="record.logo" alt="" />
           <component v-else :is="iconsByType[record.iconType as ItemType]" />
         </span>
-        <template v-else-if="column.key === 'compatibility' || column.key === 'status'">
+        <template v-else-if="column.key === 'compatibility' || column.key === 'status' || column.key === 'update'">
           <span
             v-if="record[column.key + 'Tone']"
+            :title="column.key === 'update' ? record.updateError : undefined"
             class="table-status"
             :class="`table-status--${record[column.key + 'Tone']}`"
           >

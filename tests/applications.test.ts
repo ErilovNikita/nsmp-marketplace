@@ -5,7 +5,7 @@ import { NsmpConnector } from '../src/services/nsmp.ts'
 
 test('reads stored application versions including applications without a saved version', async () => {
     const versions = { app: 'v1.2.3', legacy: null }
-    for (const response of [versions, [versions]]) {
+    for (const response of [versions, [versions], JSON.stringify(versions), [JSON.stringify(versions)]]) {
         const api = {
             restCallModule: async (...args: unknown[]) => {
                 assert.deepEqual(args, ['marketplace', 'getInstalledApplicationVersions', ['app', 'legacy']])
@@ -138,4 +138,48 @@ test('decodes JSON error messages and preserves plain text responses', async () 
             )
         }
     }
+})
+
+test('checks release tags through the NSMP server with the supplied token', async () => {
+    for (const response of ['["v5.1.3"]', ['["v5.1.3"]'], [['v5.1.3']], ['v5.1.3']]) {
+        const api = {
+            restCallModule: async (...args: unknown[]) => {
+                assert.deepEqual(args, ['marketplace', 'getApplicationReleaseTags', 'https://github.com/owner/app', 'github_pat_test'])
+                return response
+            },
+        } as unknown as IJsApi
+        const applications = new NsmpConnector(() => api).applications
+        assert.deepEqual(await applications.releaseTags('https://github.com/owner/app', ' github_pat_test '), ['v5.1.3'])
+    }
+})
+
+test('does not call the server release checker without a token', async () => {
+    const api = { restCallModule: async () => { assert.fail('Unexpected server request') } } as unknown as IJsApi
+    await assert.rejects(new NsmpConnector(() => api).applications.releaseTags('https://github.com/owner/app', ' '), /необходим токен/)
+})
+
+
+test('reads empty and multiple release tags without treating a tag as JSON', async () => {
+    for (const tags of [[], ['v5.1.2', 'v5.1.3']]) {
+        for (const response of [tags, [tags], JSON.stringify(tags), [JSON.stringify(tags)]]) {
+            const api = { restCallModule: async () => response } as unknown as IJsApi
+            assert.deepEqual(await new NsmpConnector(() => api).applications.releaseTags('https://github.com/owner/app', 'github_pat_test'), tags)
+        }
+    }
+})
+
+test('rejects malformed release responses with a useful error', async () => {
+    for (const response of [null, {}, [42], '[invalid', [{ tags: [] }]]) {
+        const api = { restCallModule: async () => response } as unknown as IJsApi
+        await assert.rejects(new NsmpConnector(() => api).applications.releaseTags('https://github.com/owner/app', 'github_pat_test'), /Некорректный/)
+    }
+})
+
+
+test('decodes the NSMP wrapped alpha tag response without a JSON parse error', async () => {
+    const api = { restCallModule: async () => ['["v0.1.0-alpha"]'] } as unknown as IJsApi
+    assert.deepEqual(
+        await new NsmpConnector(() => api).applications.releaseTags('https://github.com/owner/app', 'github_pat_test'),
+        ['v0.1.0-alpha'],
+    )
 })

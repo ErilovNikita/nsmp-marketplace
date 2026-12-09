@@ -9,6 +9,7 @@ export interface CatalogSectionProps {
   filterTypes?: ItemType[]
   showTypeFilter?: boolean
   showInstallationColumns?: boolean
+  showUpdateStatus?: boolean
   showUserRepositories?: boolean
   available?: boolean
   unavailableMessage?: string

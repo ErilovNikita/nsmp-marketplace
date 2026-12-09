@@ -11,7 +11,7 @@
             <description>Необходим для корректной работы методов проверки обновлений пакетов</description>
             <is-edit-on-complex-form-only>false</is-edit-on-complex-form-only>
             <edit-presentaion>
-                <code>passwordEdit</code>
+                <code>stringEdit</code>
             </edit-presentaion>
             <editable>true</editable>
             <is-filtered-by-script>false</is-filtered-by-script>
