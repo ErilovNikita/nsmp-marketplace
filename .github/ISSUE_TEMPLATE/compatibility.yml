@@ -1,0 +1,32 @@
+name: Уточнить совместимость
+description: Сообщите результат проверки пакета на вашей версии инсталляции.
+title: "[Совместимость]: "
+body:
+  - type: input
+    id: package-name
+    attributes:
+      label: Название пакета
+      description: Укажите название или идентификатор пакета из каталога.
+    validations:
+      required: true
+  - type: input
+    id: installation-version
+    attributes:
+      label: Версия инсталляции
+      description: Укажите точную версию Naumen Service Desk / SMP, на которой проводилось тестирование.
+    validations:
+      required: true
+  - type: dropdown
+    id: works
+    attributes:
+      label: Пакет работает?
+      options:
+        - Да
+        - Нет
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Нюансы и подробности проверки
+      description: Опишите ограничения, ошибки, необходимые настройки или другие особенности работы пакета. При необходимости приложите скриншоты.

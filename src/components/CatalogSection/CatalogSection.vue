@@ -37,6 +37,35 @@ const filteredItems = computed(() => props.showTypeFilter && selectedType.value 
 const selectedItem = ref<ItemProps>()
 const detailsOpen = ref(false)
 const selectedRows = ref<TableRecord[]>([])
+const selectedRepositoryUrl = computed(() => {
+  if (selectedRows.value.length !== 1) return undefined
+  const entry = props.items.find(entry => entry.item.id === selectedRows.value[0]?.id)
+  const repository = entry?.item.metadata.links?.repository
+  if (!repository) return undefined
+  try {
+    const url = new URL(repository)
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined
+  } catch {
+    return undefined
+  }
+})
+
+function feedback() {
+  if (selectedRepositoryUrl.value) {
+    window.open(selectedRepositoryUrl.value, '_blank', 'noopener,noreferrer')
+  }
+}
+
+function clarifyCompatibility() {
+  const url = new URL('https://github.com/ErilovNikita/nsmp-marketplace/issues/new')
+  url.searchParams.set('template', 'compatibility.yml')
+  if (selectedRows.value.length === 1) {
+    const entry = props.items.find(entry => entry.item.id === selectedRows.value[0]?.id)
+    if (entry) url.searchParams.set('package-name', entry.item.name)
+  }
+  window.open(url.href, '_blank', 'noopener,noreferrer')
+}
+
 const columns = computed<TableColumn[]>(() => [
   { title: '', key: 'icon', width: 56, resizable: false },
   { title: 'Название', dataIndex: 'name', key: 'name' },
@@ -140,6 +169,17 @@ defineEmits<{
       :scroll="{ x: 1000 }"
       size="small"
     >
+      <template #selectedObjectsActions>
+        <Button
+          type="text"
+          :disabled="!selectedRepositoryUrl"
+          @click="feedback"
+        >Обратная связь</Button>
+        <Button
+          type="text"
+          @click="clarifyCompatibility"
+        >Уточнить совместимость</Button>
+      </template>
       <template #bodyCell="{ column, record }">
         <span v-if="column.key === 'icon'" class="table-icon" aria-hidden="true">
           <img v-if="record.logo" :src="record.logo" alt="" />
