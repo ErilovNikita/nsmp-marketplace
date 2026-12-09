@@ -62,6 +62,7 @@ jest-output/
 *.bak
 *.log
 *.log.*
+/public/parameters.xml
 
 # Lock files (if you switch package managers often, uncomment the relevant lines)
 # yarn.lock

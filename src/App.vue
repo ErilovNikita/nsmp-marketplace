@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import type { ItemProps } from "./components/Item"
@@ -8,10 +8,11 @@ import { ItemType } from "./components/Item/types"
 import { loadCatalog } from "./services/catalog"
 import { nsmp } from "./services/nsmp"
 import { NsmpThemeProperties, openNotification, parseNsmpTheme } from '@minitwiks/nsmp-vue-components/utils'
-  import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from './utils/theme'
+import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from './utils/theme'
 
 
 const themeProperties = ref<NsmpThemeProperties>()
+const themeReady = ref(false)
 const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
 const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
@@ -60,7 +61,7 @@ async function refreshCatalog() {
 }
 
 onMounted(async () => {
-  await refreshCatalog()
+  void refreshCatalog()
 
   try {
     const themeCode: string = await getCurrentUserTheme(jsApi.getCurrentUser().uuid)
@@ -69,10 +70,16 @@ onMounted(async () => {
   } catch (error) {
     if (error instanceof ThemeError) {
       console.error(error.message, error.responseBody)
+    } else {
+      console.error(error)
     }
+  } finally {
+    themeReady.value = true
   }
 
   if (canDetectInstalled) return
+
+  await nextTick()
   
   openNotification({
     title: import.meta.env.DEV
@@ -87,7 +94,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ConfigProvider :nsmpTheme="themeProperties">
+  <ConfigProvider v-if="themeReady" :nsmpTheme="themeProperties">
     <Tabs :items="Object.values(tabs)">
       <template #solutions>
         <CatalogSection
