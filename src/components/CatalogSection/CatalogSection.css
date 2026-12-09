@@ -41,11 +41,11 @@
 }
 
 .table-status__dot {
-  flex: 0 0 6px;
-  width: 6px;
-  height: 6px;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
   align-self: flex-start;
-  margin-top: 0.5em;
+  margin-top: 7px;
   border-radius: 50%;
   background: currentColor;
 }
