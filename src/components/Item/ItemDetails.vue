@@ -10,6 +10,28 @@ import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 
 const props = defineProps<ItemProps>()
 const open = defineModel<boolean>('open', { required: true })
+const detailsElement = ref<HTMLElement>()
+
+watch([open, detailsElement], ([isOpen, element], _, onCleanup) => {
+    if (!isOpen || !element) return
+    const dialog = element.closest<HTMLElement>('.ant-modal')
+    const app = document.getElementById('app')
+    if (!dialog || !app) return
+
+    const previousMinHeight = app.style.minHeight
+    const updateHeight = () => {
+        const top = parseFloat(getComputedStyle(dialog).top) || 0
+        app.style.minHeight = `${Math.ceil(top + dialog.offsetHeight)}px`
+    }
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(dialog)
+    updateHeight()
+
+    onCleanup(() => {
+        observer.disconnect()
+        app.style.minHeight = previousMinHeight
+    })
+}, { flush: 'post' })
 
 const metadata = computed(() => {
     const { item, state } = props
@@ -90,7 +112,7 @@ async function installApplication() {
 
 <template>
     <Modal v-model:open="open" title="О пакете" :width="760" :get-container="false" @cancel="open = false">
-        <div class="item-details">
+        <div ref="detailsElement" class="item-details">
             <header class="item-details__header">
                 <div class="item-details__logo" :class="{ 'item-details__logo--image': item.metadata.logo }" aria-hidden="true">
                     <img v-if="item.metadata.logo" :src="item.metadata.logo" alt="" />
