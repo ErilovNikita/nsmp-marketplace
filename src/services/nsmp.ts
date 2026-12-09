@@ -1,68 +1,106 @@
-const CONTROLLER_MODULE_CODE = "marketplace"
+import type { IJsApi } from '@minitwiks/js-api'
 
-export const checkBuildinLocation = (): boolean => {
-    try {
-        return jsApi.extractSubjectUuid() !== undefined && jsApi.extractSubjectUuid() !== null
-    } catch (error) {
-        return false
+const CONTROLLER_MODULE_CODE = 'marketplace'
+
+type ApiProvider = () => IJsApi
+
+function normalizeError(error: unknown): Error {
+  if (typeof error === 'object' && error !== null) {
+    if ('responseText' in error && typeof error.responseText === 'string' && error.responseText) {
+      return new Error(error.responseText)
     }
+    if ('message' in error && typeof error.message === 'string') {
+      return new Error(error.message)
+    }
+  }
+  return new Error(String(error))
 }
 
-export const getInstallationVersion = async (): Promise<string> => {
-    try {
-        const response = await jsApi.restCallModule(
-            CONTROLLER_MODULE_CODE,
-            "getInstallationVersion"
-        )
+/** Общий транспорт для вызовов контроллера marketplace. */
+class NsmpTransport {
+  constructor(private readonly getApi: ApiProvider) {}
 
-        const version = Array.isArray(response) ? response[0] : response
-        if (typeof version !== 'string') {
-            throw new Error('Некорректная версия инсталляции')
-        }
-        return version
-    } catch (error: any) {
-        throw new Error(error.responseText || error.message)
+  async call(method: string, ...params: Parameters<IJsApi['restCallModule']>[2][]): Promise<unknown> {
+    try {
+      return await this.getApi().restCallModule(CONTROLLER_MODULE_CODE, method, ...params)
+    } catch (error: unknown) {
+      throw normalizeError(error)
     }
+  }
 }
 
-export const checkSupportedVersion = (version: string, supportedVersions: string[] = []): boolean => {
+class NsmpModules {
+  constructor(private readonly transport: NsmpTransport) {}
+
+  async exists(codes: string[]): Promise<boolean> {
+    return await this.transport.call('checkModule', codes) as boolean
+  }
+}
+
+class NsmpThemes {
+  constructor(private readonly transport: NsmpTransport) {}
+
+  async exists(code: string): Promise<boolean> {
+    return await this.transport.call('checkTheme', code) as boolean
+  }
+}
+
+class NsmpInstallation {
+  constructor(
+    private readonly transport: NsmpTransport,
+    private readonly getApi: ApiProvider,
+  ) {}
+
+  isEmbedded(): boolean {
+    try {
+      const subjectUuid = this.getApi().extractSubjectUuid()
+      return subjectUuid !== undefined && subjectUuid !== null
+    } catch {
+      return false
+    }
+  }
+
+  async getVersion(): Promise<string> {
+    const response = await this.transport.call('getInstallationVersion')
+    const version = Array.isArray(response) ? response[0] : response
+    if (typeof version !== 'string') {
+      throw new Error('Некорректная версия инсталляции')
+    }
+    return version
+  }
+}
+
+class NsmpVersions {
+  isSupported(version: string, supportedVersions: string[] = []): boolean {
     if (supportedVersions.length === 0) return false
 
     const baseVersion = version.trim().match(/^(\d+)\.(\d+)(?:\.\d+)*$/)
     if (!baseVersion) return false
 
     return supportedVersions.some(supported => {
-        const match = supported.trim().match(/^(\d+)\.(\d+)$/)
-        return match !== null
-            && Number(match[1]) === Number(baseVersion[1])
-            && Number(match[2]) === Number(baseVersion[2])
+      const match = supported.trim().match(/^(\d+)\.(\d+)$/)
+      return match !== null
+        && Number(match[1]) === Number(baseVersion[1])
+        && Number(match[2]) === Number(baseVersion[2])
     })
+  }
 }
 
-export const checkModule = async (code: string[]): Promise<boolean> => {
-    try {
-        const response = await jsApi.restCallModule(
-            CONTROLLER_MODULE_CODE,
-            "checkModule",
-            code
-        )
+/** Коннектор с отдельными сервисами для каждой области NSMP. */
+export class NsmpConnector {
+  readonly modules: NsmpModules
+  readonly themes: NsmpThemes
+  readonly installation: NsmpInstallation
+  readonly versions: NsmpVersions
 
-        return response as boolean
-    } catch (error: any) {
-        throw new Error(error.responseText || error.message)
-    }
+  // API разрешается при обращении, после инициализации окружения приложения.
+  constructor(getApi: ApiProvider = () => jsApi) {
+    const transport = new NsmpTransport(getApi)
+    this.modules = new NsmpModules(transport)
+    this.themes = new NsmpThemes(transport)
+    this.installation = new NsmpInstallation(transport, getApi)
+    this.versions = new NsmpVersions()
+  }
 }
 
-export const checkTheme = async (themeCode: string): Promise<boolean> => {
-    try {
-        const response = await jsApi.restCallModule(
-            CONTROLLER_MODULE_CODE,
-            "checkTheme",
-            themeCode
-        )
-
-        return response as boolean
-    } catch (error: any) {
-        throw new Error(error.responseText || error.message)
-    }
-}
+export const nsmp = new NsmpConnector()

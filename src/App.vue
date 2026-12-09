@@ -4,10 +4,10 @@ import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import { ItemComponent, type ItemProps } from "./components/Item"
 import { loadCatalog } from "./services/catalog"
-import { checkBuildinLocation } from "./services/nsmp"
+import { nsmp } from "./services/nsmp"
 import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 
-const buildIn = ref<boolean>(checkBuildinLocation())
+const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
 const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
 const tabs = ref<Record<string, TabItem>>({

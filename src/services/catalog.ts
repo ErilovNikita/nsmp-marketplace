@@ -1,6 +1,6 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
-import { checkModule, checkSupportedVersion, checkTheme, getInstallationVersion } from './nsmp'
+import { nsmp } from './nsmp'
 
 const types = {
   application: ItemType.Application,
@@ -61,7 +61,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
   }
 
   const installationVersion = !import.meta.env.DEV && buildIn
-    ? await getInstallationVersion()
+    ? await nsmp.installation.getVersion()
     : undefined
 
   return Promise.all(catalog.items.map(async item => {
@@ -77,8 +77,8 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
     let installed = false
     if (!import.meta.env.DEV && buildIn) {
       installed = item.type === 'theme'
-        ? await checkTheme(item.id)
-        : item.modules?.length ? await checkModule(item.modules) : false
+        ? await nsmp.themes.exists(item.id)
+        : item.modules?.length ? await nsmp.modules.exists(item.modules) : false
     }
 
     return {
@@ -96,7 +96,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
       supportedVersions: item.supportedVersions ?? [],
       supported: installationVersion === undefined
         ? false
-        : checkSupportedVersion(installationVersion, item.supportedVersions),
+        : nsmp.versions.isSupported(installationVersion, item.supportedVersions),
       features: item.features,
       type: types[item.type],
       tags: item.tags?.map(tag => tags[tag]),
