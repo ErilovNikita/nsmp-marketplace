@@ -4,6 +4,7 @@
     import type { ItemProps } from './types'
     import { ItemType, iconsByType } from './types'
     import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
+    import { nsmp } from '../../services/nsmp'
 
     defineOptions({
         name: 'ItemComponent',
@@ -11,6 +12,7 @@
     })
 
     const props = defineProps<ItemProps>()
+    const showInstallationState = !import.meta.env.DEV && nsmp.installation.isEmbedded()
     const detailsOpen = ref(false)
     const itemIcon = computed(() => iconsByType[props.item.type ?? ItemType.Development])
 </script>
@@ -43,26 +45,26 @@
         </div>
         <p v-if="props.item.metadata.summary" class="item__summary">{{ props.item.metadata.summary }}</p>
         <div class="item__footer" :class="{
-            'item__footer--installed': props.state.installed && !props.state.updateAvailable,
-            'item__footer--update': props.state.updateAvailable,
+            'item__footer--installed': showInstallationState && props.state.installed && !props.state.updateAvailable,
+            'item__footer--update': showInstallationState && props.state.updateAvailable,
         }">
             <div class="item__meta">
                 <span v-if="props.item.metadata.version" class="item__version">
                     <span class="item__version-label">Версия</span>
                     <span class="item__version-value">{{ props.item.metadata.version }}</span>
                 </span>
-                <span v-if="props.item.type !== ItemType.Development" class="item__status" :class="props.state.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
+                <span v-if="showInstallationState && props.item.type !== ItemType.Development" class="item__status" :class="props.state.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
                     <span class="item__status-dot" aria-hidden="true"></span>
                     <span>{{ props.state.supported ? 'Совместимо' : 'Поддержка не подтверждена' }}</span>
                 </span>
-                <span v-if="props.state.updateAvailable" class="item__status item__status--update">
+                <span v-if="showInstallationState && props.state.updateAvailable" class="item__status item__status--update">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Доступно обновление</span>
                 </span>
-                <span v-else-if="props.state.installed" class="item__status item__status--installed">
+                <span v-else-if="showInstallationState && props.state.installed" class="item__status item__status--installed">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Установлено</span>
                 </span>
             </div>
-            <Button type="primary" class="item__button" size="small" :icon="HintIcon" @click="detailsOpen = true">Подробнее</Button>
+            <Button type="primary" class="item__button" :icon="HintIcon" @click="detailsOpen = true">Подробнее</Button>
         </div>
         <Teleport to=".library-theme">
             <ItemDetails v-model:open="detailsOpen" v-bind="props" />

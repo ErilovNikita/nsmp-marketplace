@@ -7,6 +7,7 @@ import { nsmp } from '../../services/nsmp'
 
 export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<boolean>) {
     const detailsElement = ref<HTMLElement>()
+    const showInstallationState = !import.meta.env.DEV && nsmp.installation.isEmbedded()
 
     watch([open, detailsElement], ([isOpen, element], _, onCleanup) => {
         if (!isOpen || !element) return
@@ -38,10 +39,10 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
             version: item.metadata.version,
             license: item.metadata.license,
             supportedVersions: item.compatibility.supportedVersions?.join(', '),
-            compatibility: item.type === ItemType.Development
+            compatibility: !showInstallationState || item.type === ItemType.Development
                 ? undefined
                 : state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
-            status: state.updateAvailable ? 'Доступно обновление' : state.installed ? 'Установлено' : undefined,
+            status: !showInstallationState ? undefined : state.updateAvailable ? 'Доступно обновление' : state.installed ? 'Установлено' : undefined,
             tags: item.metadata.tags?.join(', '),
             installType: item.type === ItemType.Development ? undefined : item.installation.type,
         }

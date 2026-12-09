@@ -3,6 +3,7 @@ import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
 import { ItemType } from '../Item/types'
 import type { ItemProps } from '../Item'
 import type { CatalogSectionProps } from './types'
+import { nsmp } from '../../services/nsmp'
 
 export function useCatalogSectionContext(props: Readonly<Required<CatalogSectionProps>>) {
   const tableView = ref(true)
@@ -54,7 +55,7 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     { title: 'Тип', dataIndex: 'type', key: 'type' },
     { title: 'Описание', dataIndex: 'summary', key: 'summary' },
     { title: 'Автор', dataIndex: 'author', key: 'author' },
-    ...(props.showInstallationColumns ? [
+    ...(props.showInstallationColumns && !import.meta.env.DEV && nsmp.installation.isEmbedded() ? [
       { title: 'Совместимость', dataIndex: 'compatibility', key: 'compatibility' },
       { title: 'Статус', dataIndex: 'status', key: 'status' },
     ] : []),
