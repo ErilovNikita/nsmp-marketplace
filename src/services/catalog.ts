@@ -26,6 +26,7 @@ const installationModes = {
 }
 
 interface CatalogItem {
+  logo?: string
   id: string
   name: string
   type: keyof typeof types
@@ -76,6 +77,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
     return {
       id: item.id,
       name: item.name,
+      logo: item.logo,
       modules: item.modules,
       installed: !import.meta.env.DEV && buildIn && item.modules?.length ? await checkModule(item.modules) : false,
       summary: item.summary,

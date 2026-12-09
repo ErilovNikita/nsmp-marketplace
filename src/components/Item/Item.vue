@@ -1,7 +1,8 @@
 <script setup lang="ts">
+    import { computed } from 'vue'
     import type { ItemProps } from './types'
     import { ItemType } from './types'
-    import { CodeIcon, ChangeRespIcon, RightIcon } from 'nsmp-icons/vue'
+    import { LockIcon, CodeIcon, CopyTemplateIcon, EditIcon, PrivacyIcon, ChangeRespIcon, RightIcon } from 'nsmp-icons/vue'
 
     defineOptions({
         name: 'ItemComponent',
@@ -9,6 +10,15 @@
     })
 
     const props = defineProps<ItemProps>()
+
+    const iconsByType = {
+        [ItemType.Application]: PrivacyIcon,
+        [ItemType.Module]: LockIcon,
+        [ItemType.ScriptCustomization]: EditIcon,
+        [ItemType.Theme]: CopyTemplateIcon,
+        [ItemType.Development]: CodeIcon,
+    }
+    const itemIcon = computed(() => iconsByType[props.type ?? ItemType.Development])
 </script>
 
 <template>
@@ -20,8 +30,9 @@
             </span>
         </div>
         <div class="item__header">
-            <div class="item__icon" aria-hidden="true">
-                <CodeIcon />
+            <div class="item__icon" :class="{ 'item__icon--logo': props.logo }" aria-hidden="true">
+                <img v-if="props.logo" class="item__logo" :src="props.logo" alt="" />
+                <component v-else :is="itemIcon" />
             </div>
             <div class="item__labels">
                 <h3 class="item__name">{{ props.name }}</h3>
@@ -106,10 +117,21 @@
         border: 1px solid var(--item-border);
         border-radius: 2px;
     }
+    .item__icon--logo {
+        background: transparent;
+        border: none;
+    }
     .item__icon :deep(svg) {
         width: 20px;
         height: 20px;
         fill: currentColor;
+    }
+    .item__logo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: inherit;
     }
     .item__labels {
         flex: 1;

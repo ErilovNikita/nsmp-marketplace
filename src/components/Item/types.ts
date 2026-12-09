@@ -1,5 +1,6 @@
 export interface ItemProps {
     name: string;
+    logo?: string;
     id: string;
     summary?: string;
     description?: string;
@@ -21,7 +22,7 @@ export interface ItemProps {
 }
 
 export enum ItemType {
-    Application = "Приложение",
+    Application = "Встроенное приложение",
     Module = "Модуль",
     ScriptCustomization = "Скрипт кастомизации",
     Theme = "Тема",

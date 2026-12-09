@@ -54,6 +54,17 @@ async function findManifests(directory) {
   return files.flat().sort()
 }
 
+async function readLogo(directory) {
+  for (const [filename, mimeType] of [['logo.png', 'image/png'], ['logo.svg', 'image/svg+xml']]) {
+    try {
+      const content = await fs.readFile(path.join(directory, filename))
+      return `data:${mimeType};base64,${content.toString('base64')}`
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
+}
+
 export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
   const files = await findManifests(directory)
   if (!files.length) throw new Error(`В ${directory} не найдено манифестов`)
@@ -85,8 +96,9 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
       }
       if (ids.has(item.id)) throw new Error(`повторяющийся id: ${item.id}`)
       ids.add(item.id)
-      const { schemaVersion, ...data } = item
-      items.push({ ...data, type: itemType, supportedVersions: data.supportedVersions ?? [] })
+      const { schemaVersion, logo: manifestLogo, ...data } = item
+      const logo = await readLogo(path.dirname(file))
+      items.push({ ...data, type: itemType, supportedVersions: data.supportedVersions ?? [], ...(logo ? { logo } : {}) })
     } catch (error) {
       throw new Error(`${path.relative(rootDir, file)}: ${error.message}`)
     }
