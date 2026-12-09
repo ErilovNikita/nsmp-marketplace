@@ -210,3 +210,14 @@
     border-radius: 50%;
     background: var(--details-status-color);
 }
+
+.item-details__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.item-details__actions :deep(.ant-btn + .ant-btn) {
+    margin-inline-start: 0;
+}

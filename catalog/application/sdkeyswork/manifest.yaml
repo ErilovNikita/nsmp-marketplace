@@ -8,9 +8,6 @@ supportedVersions:
 id: sdkeyswork
 type: application
 name: KeysWork
-modules:
-  - keysWork
-  - SDKeysWork_keysWork
 
 summary: Управление ключами доступа пользователей в Naumen Service Desk.
 description: |

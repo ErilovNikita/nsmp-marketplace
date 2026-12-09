@@ -4,7 +4,7 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="3ec2048edcac590a4887cac8f42d096854e7c25c50751d0745deef8f25010b21"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="b4e907b8b7947d75793de7112dda3d3044d08fc2321c6286ccffd22ed776b7f5"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import ru.naumen.core.server.SpringContext
@@ -19,6 +19,7 @@ import ru.naumen.metainfo.shared.ClassFqn
 import ru.naumen.metainfo.shared.dispatch2.embeddedapplication.SaveEmbeddedApplicationAction
 import ru.naumen.metainfo.shared.dispatch2.embeddedapplication.SwitchEmbeddedApplicationAction
 import ru.naumen.metainfo.shared.embeddedapplication.ClientSideApplication
+import ru.naumen.metainfo.shared.embeddedapplication.EmbeddedApplication
 import ru.naumen.metainfo.shared.embeddedapplication.EmbeddedApplicationType
 import ru.naumen.metainfo.shared.ui.LocalizedString
 import java.util.Base64
@@ -28,7 +29,15 @@ Boolean checkModule(List<String> code) {
 }
 
 Boolean checkEmbeddedApplication(String code) {
-    SpringContext.getInstance().getBean(EmbeddedApplicationService.class).getApplication(code) != null
+    findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
+}
+
+/** Коды ВП уникальны без учёта регистра, в отличие от getApplication(code). */
+EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
+    if (!code) return null
+    def application = service.getApplication(code)
+    if (application != null) return application
+    return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
 }
 
 /** Скачивает единственный ZIP-asset последнего опубликованного релиза GitHub. */
@@ -123,10 +132,12 @@ String uploadEmbeddedApplication(String archiveBase64, String fileName, String c
     EmbeddedApplicationService applicationService = context.getBean(EmbeddedApplicationService.class)
     Dispatch dispatch = context.getBean(Dispatch.class)
 
-    def oldApplication = applicationService.getApplication(code)
+    def oldApplication = findEmbeddedApplication(applicationService, code)
     if (oldApplication != null && !(oldApplication instanceof ClientSideApplication)) {
         throw new IllegalArgumentException("Приложение '${code}' существует и не является клиентским ВП")
     }
+    // При обновлении используем исходный код существующего ВП во всех действиях.
+    if (oldApplication != null) code = oldApplication.code
 
     String fileUuid = uploadService.add(new NestedFileItem(archive, fileName, 'application/zip'), true)
     boolean isOn = !turnOff

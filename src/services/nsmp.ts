@@ -4,16 +4,29 @@ const CONTROLLER_MODULE_CODE = 'marketplace'
 
 type ApiProvider = () => IJsApi
 
+function decodeErrorMessage(message: string): string {
+  try {
+    const decoded: unknown = JSON.parse(message)
+    if (typeof decoded === 'string') return decoded
+    if (Array.isArray(decoded) && decoded.length > 0 && decoded.every(value => typeof value === 'string')) {
+      return decoded.join('\n')
+    }
+  } catch {
+    // Ответ может быть обычным текстом, а не JSON.
+  }
+  return message
+}
+
 function normalizeError(error: unknown): Error {
   if (typeof error === 'object' && error !== null) {
     if ('responseText' in error && typeof error.responseText === 'string' && error.responseText) {
-      return new Error(error.responseText)
+      return new Error(decodeErrorMessage(error.responseText))
     }
     if ('message' in error && typeof error.message === 'string') {
-      return new Error(error.message)
+      return new Error(decodeErrorMessage(error.message))
     }
   }
-  return new Error(String(error))
+  return new Error(decodeErrorMessage(String(error)))
 }
 
 /** Общий транспорт для вызовов контроллера marketplace. */

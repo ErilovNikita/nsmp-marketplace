@@ -49,3 +49,24 @@ test('propagates installation errors to the interface', async () => {
         /Нет прав на установку ВП/,
     )
 })
+
+test('decodes JSON error messages and preserves plain text responses', async () => {
+    const cases = [
+        { response: String.raw`["Приложение с кодом \u0027SDKeysWork\u0027 уже существует."]`, expected: "Приложение с кодом 'SDKeysWork' уже существует." },
+        { response: JSON.stringify(['Первая ошибка', 'Вторая ошибка']), expected: 'Первая ошибка\nВторая ошибка' },
+        { response: JSON.stringify('Ошибка установки'), expected: 'Ошибка установки' },
+        { response: 'Нет прав на установку ВП', expected: 'Нет прав на установку ВП' },
+        { response: '<html>Ошибка сервера</html>', expected: '<html>Ошибка сервера</html>' },
+    ]
+    for (const { response, expected } of cases) {
+        for (const error of [{ responseText: response }, new Error(response), response]) {
+            const api = {
+                restCallModule: async () => { throw error },
+            } as unknown as IJsApi
+            await assert.rejects(
+                new NsmpConnector(() => api).applications.install('https://github.com/owner/app', 'app', 'Приложение'),
+                { message: expected },
+            )
+        }
+    }
+})
