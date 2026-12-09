@@ -7,6 +7,8 @@ supportedVersions:
 id: nsmp-web-api-components
 type: module
 name: WebApiComponents
+modules:
+  - webApiComponents
 
 summary: Библиотека для разработки HTTP-контроллеров на платформе NSMP.
 description: >-

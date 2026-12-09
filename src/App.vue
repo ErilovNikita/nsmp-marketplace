@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import { ItemComponent, type ItemProps } from "./components/Item"
@@ -7,6 +7,8 @@ import { loadCatalog } from "./services/catalog"
 import { checkBuildinLocation } from "./services/nsmp"
 import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 
+const buildIn = ref<boolean>(checkBuildinLocation())
+const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
 const tabs = ref<Record<string, TabItem>>({
   overview: {
@@ -14,11 +16,12 @@ const tabs = ref<Record<string, TabItem>>({
     label: 'Каталог',
     badge: 0,
   },
-  // installed: {
-  //   key: 'installed',
-  //   label: 'Установлено',
-  //   badge: 0,
-  // },
+  installed: {
+    key: 'installed',
+    label: 'Установлено',
+    badge: 0,
+    disabled: !canDetectInstalled,
+  },
   // update: {
   //   key: 'update',
   //   label: 'Обновления',
@@ -29,7 +32,7 @@ const tabs = ref<Record<string, TabItem>>({
 const all = ref<ItemProps[]>([])
 const loading = ref(true)
 const error = ref('')
-const buildIn = ref<boolean>(checkBuildinLocation())
+const installed = computed(() => all.value.filter(item => item.installed))
 
 async function refreshCatalog() {
   loading.value = true
@@ -37,6 +40,7 @@ async function refreshCatalog() {
   try {
     all.value = await loadCatalog(buildIn.value)
     tabs.value.overview!.badge = all.value.length
+    tabs.value.installed!.badge = installed.value.length
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Не удалось загрузить каталог'
   } finally {
@@ -82,7 +86,20 @@ onMounted(async () => {
         </div>
       </template>
       <template #installed>
-        <div class="section">История установленных объектов.</div>
+        <div class="section">
+          <p v-if="!canDetectInstalled">Список установленных модулей доступен при запуске приложения внутри NSMP вне режима разработки.</p>
+          <p v-else-if="loading" role="status">Загрузка установленных модулей…</p>
+          <div v-else-if="error" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
+          </div>
+          <p v-else-if="!installed.length">Установленные модули из каталога не найдены.</p>
+          <a-row v-else class="item-list" :gutter="[16,16]">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in installed" :key="item.id">
+              <ItemComponent v-bind="item" />
+            </a-col>
+          </a-row>
+        </div>
       </template>
       <template #update>
         <div class="section">Доступные обновления.</div>
