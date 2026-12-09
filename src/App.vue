@@ -58,17 +58,15 @@ async function refreshCatalog() {
 
 onMounted(async () => {
   await refreshCatalog()
+
+  if (canDetectInstalled) return
   
   openNotification({
     title: import.meta.env.DEV
       ? 'Приложение запущено в режиме разработки'
-      : 'Приложение запущено в режиме ' + (buildIn.value ? 'встроенного приложения' : 'внешнего приложения'),
-    description: import.meta.env.DEV
-      ? 'Не будет работать опредление установленных модулей и автоматическая установка.'
-      : buildIn.value 
-        ? 'Доступен полный функционал.'
-        : 'Не будет работать опредление установленных модулей и автоматическая установка.',
-    type: import.meta.env.DEV ? 'info' : buildIn.value ? 'success' : 'warning',
+      : 'Приложение запущено в режиме внешнего приложения',
+    description: 'Не будет работать опредление установленных модулей и автоматическая установка.',
+    type: 'warning',
     expandedByDefault: true,
   })
 })
