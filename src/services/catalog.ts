@@ -1,6 +1,6 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
-import { checkModule, checkSupportedVersion, getInstallationVersion } from './nsmp'
+import { checkModule, checkSupportedVersion, checkTheme, getInstallationVersion } from './nsmp'
 
 const types = {
   application: ItemType.Application,
@@ -74,12 +74,19 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
       throw new Error(`Некорректные значения в объекте каталога: ${item.id}`)
     }
 
+    let installed = false
+    if (!import.meta.env.DEV && buildIn) {
+      installed = item.type === 'theme'
+        ? await checkTheme(item.id)
+        : item.modules?.length ? await checkModule(item.modules) : false
+    }
+
     return {
       id: item.id,
       name: item.name,
       logo: item.logo,
       modules: item.modules,
-      installed: !import.meta.env.DEV && buildIn && item.modules?.length ? await checkModule(item.modules) : false,
+      installed,
       summary: item.summary,
       description: item.description,
       author: item.author,

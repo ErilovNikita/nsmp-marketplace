@@ -6,7 +6,7 @@ supportedVersions:
   - 4.20
   - 4.21
 
-id: naumen-dark-theme
+id: dark
 type: theme
 name: Naumen Dark Theme
 

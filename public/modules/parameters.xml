@@ -4,8 +4,11 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="cfe6c5759bbfe8d652fc8d6f33ba66ccea10b7a11fe2f9b926b3bceeb65ef43c"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="9629831a6bc57917c2c86f3370a79aa253b9e6b4b535664ae84c93e0d09b5ebd"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
+import ru.naumen.core.server.SpringContext
+import ru.naumen.core.server.metastorage.impl.metainfo.MetaStorageService
+import ru.naumen.metainfo.server.MetainfoService
 
 Boolean checkModule(List<String> code) {
     code.any { (modules as Map).containsKey(it) }
@@ -14,7 +17,19 @@ Boolean checkModule(List<String> code) {
 String getInstallationVersion() {
     JsonOutput.toJson(Version.getVersion())
 }
-]]></script>
+
+Boolean checkTheme(String themeCode) {
+  SpringContext context = SpringContext.getInstance()
+  MetaStorageService storage = context.getBean(MetaStorageService.class)
+  MetainfoService metainfo = context.getBean(MetainfoService.class)
+
+  try {
+    storage.get('theme', themeCode)
+    return true
+  } catch (e) {
+    return false
+  }
+}]]></script>
       <rest_allowed>true</rest_allowed>
     </module>
   </modules>

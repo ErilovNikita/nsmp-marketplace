@@ -52,3 +52,17 @@ export const checkModule = async (code: string[]): Promise<boolean> => {
         throw new Error(error.responseText || error.message)
     }
 }
+
+export const checkTheme = async (themeCode: string): Promise<boolean> => {
+    try {
+        const response = await jsApi.restCallModule(
+            CONTROLLER_MODULE_CODE,
+            "checkTheme",
+            themeCode
+        )
+
+        return response as boolean
+    } catch (error: any) {
+        throw new Error(error.responseText || error.message)
+    }
+}
