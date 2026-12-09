@@ -7,8 +7,11 @@ import { CatalogSection } from "./components/CatalogSection"
 import { ItemType } from "./components/Item/types"
 import { loadCatalog } from "./services/catalog"
 import { nsmp } from "./services/nsmp"
-import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
+import { NsmpThemeProperties, openNotification, parseNsmpTheme } from '@minitwiks/nsmp-vue-components/utils'
+  import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from './utils/theme'
 
+
+const themeProperties = ref<NsmpThemeProperties>()
 const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
 const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
@@ -59,6 +62,16 @@ async function refreshCatalog() {
 onMounted(async () => {
   await refreshCatalog()
 
+  try {
+    const themeCode: string = await getCurrentUserTheme(jsApi.getCurrentUser().uuid)
+    const configuration: string = await getThemeConfigurationByCode(themeCode)
+    themeProperties.value = parseNsmpTheme(configuration)
+  } catch (error) {
+    if (error instanceof ThemeError) {
+      console.error(error.message, error.responseBody)
+    }
+  }
+
   if (canDetectInstalled) return
   
   openNotification({
@@ -74,7 +87,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ConfigProvider>
+  <ConfigProvider :nsmpTheme="themeProperties">
     <Tabs :items="Object.values(tabs)">
       <template #solutions>
         <CatalogSection
