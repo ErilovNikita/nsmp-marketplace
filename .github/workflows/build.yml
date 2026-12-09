@@ -4,11 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - src/**
-      - package.json
-      - package-lock.json
-      - .github/workflows/build.yml
   workflow_dispatch:
 
 permissions:
@@ -41,7 +36,7 @@ jobs:
         run: npm ci
 
       - name: Build Marketplace
-        run: npm run build
+        run: npm run build:pages
 
       - name: Upload Marketplace site
         uses: actions/upload-pages-artifact@v3
@@ -51,7 +46,7 @@ jobs:
   deploy:
     name: Publish online catalog
     environment:
-      name: marketplace
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
