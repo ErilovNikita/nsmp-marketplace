@@ -1,56 +1,158 @@
-name: Добавить модуль в Marketplace
-description: Предложите готовый модуль для каталога и укажите его репозиторий.
-title: "[Модуль]: "
+name: Добавить пакет в Marketplace
+description: Укажите данные готового пакета для создания манифеста и добавления в каталог.
+title: "[Пакет]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Предложите существующий модуль для каталога Marketplace.
-        Если готового модуля нет или вы ищете решение, выберите форму «Предложить новый модуль или найти решение».
-        Перед отправкой проверьте каталог и открытые ишью: возможно, модуль уже добавлен или предложен.
-        Не публикуйте пароли, токены и конфиденциальные данные.
+        Предложите готовый пакет: встроенное приложение, Groovy-модуль, тему, доработку или инструмент разработки.
+        По данным этой формы сопровождающий сможет подготовить `manifest.yaml`. Знать YAML и делать Pull Request не нужно.
+        Если готового пакета пока нет, выберите форму «Предложить новый модуль или найти решение».
+        Перед отправкой проверьте каталог и открытые issue: возможно, пакет уже добавлен или предложен.
+        Необязательные поля без данных оставьте пустыми. `schemaVersion: 1` будет добавлено в манифест автоматически.
   - type: input
-    id: module-name
+    id: package-name
     attributes:
-      label: Название модуля
-      description: Укажите название готового модуля.
-      placeholder: Например, интеграция с системой уведомлений
+      label: Название пакета (name)
+      description: Название для отображения в каталоге.
+      placeholder: Интеграция с Telegram
+    validations:
+      required: true
+  - type: input
+    id: package-id
+    attributes:
+      label: Идентификатор пакета (id)
+      description: Уникальный в каталоге код из строчных латинских букв и цифр с дефисами между словами. Для встроенного приложения укажите его код в NSMP, для темы — код темы.
+      placeholder: nsmp-telegram
+    validations:
+      required: true
+  - type: dropdown
+    id: package-type
+    attributes:
+      label: Тип пакета (type)
+      options:
+        - application
+        - module
+        - theme
+        - customization
+        - development
+      description: application — встроенное приложение; module — Groovy-модуль; theme — тема; customization — скрипты и доработки; development — библиотеки, CLI, SDK и другие инструменты разработки.
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: Краткое описание (summary)
+      description: Одно предложение о назначении пакета для карточки каталога, без Markdown.
+      placeholder: Отправляет уведомления об обращениях в Telegram.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Полное описание (description)
+      description: Для кого предназначен пакет, какие задачи решает и как используется. Поддерживается Markdown. Ссылку на документацию укажите в отдельном поле ниже.
+      placeholder: |
+        Пакет помогает операторам получать уведомления об обращениях.
+
+        Пример использования: …
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Возможности (features)
+      description: По одной возможности на строку, без маркеров списка. Каждая строка станет отдельным элементом features; поддерживается Markdown.
+      placeholder: |
+        Отправка уведомлений в Telegram
+        Настройка получателей и событий
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Автор (author)
+      description: Имя, никнейм или название организации — автора пакета.
+      placeholder: your-name
     validations:
       required: true
   - type: input
     id: repository
     attributes:
-      label: Ссылка на репозиторий модуля
-      description: Укажите URL репозитория с исходным кодом готового модуля.
-      placeholder: https://github.com/author/module
+      label: Репозиторий (repository)
+      description: Ссылка на репозиторий с исходным кодом. Для автоматической установки нужен GitHub URL вида https://github.com/owner/repo.
+      placeholder: https://github.com/author/package
     validations:
       required: true
-  - type: textarea
-    id: problem
+  - type: input
+    id: docs
     attributes:
-      label: Задача и польза
-      description: Кому нужен модуль? Какую проблему он решит? Как вы решаете её сейчас и что вас не устраивает?
-      placeholder: Сейчас нам приходится… Модуль поможет…
-    validations:
-      required: true
-  - type: textarea
-    id: scenario
+      label: Документация (docs)
+      description: Ссылка на документацию или README пакета. Если отдельной документации нет, можно указать README репозитория.
+      placeholder: https://github.com/author/package/blob/main/README.md
+  - type: input
+    id: license
     attributes:
-      label: Сценарий использования и ожидаемый результат
-      description: Опишите пример использования и основные возможности. По какому результату будет понятно, что задача решена?
+      label: Лицензия (license)
+      description: Укажите лицензию пакета, если она известна. Если лицензия не указана в репозитории, оставьте поле пустым.
+      placeholder: MIT
+  - type: textarea
+    id: supported-versions
+    attributes:
+      label: Подтверждённые версии NSMP (supportedVersions)
+      description: По одной проверенной версии на строку в формате major.minor, без номера исправления. Если совместимость не проверялась или это инструмент разработки, оставьте поле пустым. Пустое поле означает «Поддержка не подтверждена».
       placeholder: |
-        1. Пользователь…
-        2. Модуль…
-        Ожидаемый результат: …
+        4.20
+        4.21
+  - type: textarea
+    id: modules
+    attributes:
+      label: Коды серверных модулей (modules)
+      description: Для модулей и доработок укажите точные коды Groovy-модулей в NSMP, по одному на строку. По ним определяется установка пакета — достаточно наличия хотя бы одного из указанных кодов. Если не применимо, оставьте поле пустым.
+      placeholder: |
+        telegramNotifications
+        telegramApi
+  - type: dropdown
+    id: tags
+    attributes:
+      label: Категории (tags)
+      description: Выберите подходящие категории. integration — интеграции; analytics — аналитика; automation — автоматизация; security — безопасность; infrastructure — инфраструктура; interface — интерфейс.
+      multiple: true
+      options:
+        - integration
+        - analytics
+        - automation
+        - security
+        - infrastructure
+        - interface
+  - type: dropdown
+    id: installation-mode
+    attributes:
+      label: Способ установки (installation.mode)
+      description: manual — установка по инструкции. auto — только для встроенных приложений (application) из GitHub. Для auto последний опубликованный релиз должен содержать единственный ZIP-asset с готовой сборкой клиентского приложения; архив исходников не подходит. Автоустановка доступна внутри NSMP при наличии доступа к GitHub.
+      options:
+        - manual
+        - auto
     validations:
       required: true
   - type: textarea
-    id: compatibility
+    id: installation-instructions
     attributes:
-      label: Совместимость и установка
-      description: Если известно, укажите версии Naumen Service Desk / SMP, зависимости, названия Groovy-модулей, способ установки и необходимые настройки.
+      label: Инструкция по установке (installation.instructions)
+      description: Опишите шаги установки, зависимости, коды компонентов и необходимые настройки. Для auto укажите предварительные действия и настройку после установки. Дополнительные Groovy-модули автоматически не устанавливаются — опишите их установку отдельно, если они не включены в сборку. Поддерживается Markdown.
+      placeholder: |
+        1. Скачайте пакет из репозитория.
+        2. Установите модуль под кодом `telegramNotifications`.
+        3. Настройте …
+    validations:
+      required: true
+  - type: textarea
+    id: logo
+    attributes:
+      label: Логотип (необязательно)
+      description: Приложите logo.png или дайте прямую ссылку на logo.png либо logo.svg в репозитории. Изображение будет сохранено рядом с манифестом; поле logo в YAML не нужно. Если логотипа нет, каталог покажет иконку типа пакета.
   - type: textarea
     id: context
     attributes:
-      label: Дополнительные материалы
-      description: Приложите скриншоты, примеры или другие сведения, которые помогут оценить предложение.
+      label: Дополнительные материалы (необязательно)
+      description: Скриншоты, примеры и пояснения для сопровождающего. Это поле не переносится в манифест.
