@@ -4,7 +4,7 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="4500b8b5521cc78a76aeedfe556dbe02c525d319bd3d94b853324fa0e5b469d8"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="7e447195cce421c660084d985145e97040e8cee2e95be920b7dc5f0241a5f4d7"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import ru.naumen.core.server.SpringContext
@@ -32,7 +32,34 @@ String getLatestApplicationRelease(String repository) {
 MarketplaceController.getLatestApplicationRelease(repository)
 }
 String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
-MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
+String response = MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
+def result = new JsonSlurper().parseText(response)
+if (!result.error) MarketplaceApplicationVersions.save(api.keyValue, result.code as String, result.version as String)
+response
+}
+String getInstalledApplicationVersions(List<String> codes) {
+JsonOutput.toJson(codes.collectEntries { code -> [(code): MarketplaceApplicationVersions.get(api.keyValue, code)] })
+}
+class MarketplaceApplicationVersions {
+private static String key(String code) {
+if (!code?.trim()) throw new IllegalArgumentException('Не указан код приложения')
+'application-version:' + code.trim().toLowerCase(java.util.Locale.ROOT)
+}
+static String get(def storage, String code) {
+String value = storage.get('nsmp-marketplace', key(code))
+if (value == null) return null
+def record = new JsonSlurper().parseText(value)
+if (!(record instanceof Map) || !(record.code instanceof String) || !(record.version instanceof String)) {
+throw new IllegalArgumentException('Некорректная сохранённая версия приложения')
+}
+record.version
+}
+static void save(def storage, String code, String version) {
+if (!version?.trim()) throw new IllegalArgumentException('Не указана версия приложения')
+if (!storage.put('nsmp-marketplace', key(code), JsonOutput.toJson([code: code, version: version]))) {
+throw new IllegalStateException('Приложение установлено, но не удалось сохранить его версию')
+}
+}
 }
 String getInstallationVersion() {
 MarketplaceController.getInstallationVersion()

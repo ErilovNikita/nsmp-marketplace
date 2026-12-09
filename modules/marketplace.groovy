@@ -62,7 +62,40 @@ String getLatestApplicationRelease(String repository) {
  * @throws IOException не удалось получить релиз или скачать архив
  */
 String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
-    MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
+    String response = MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
+    def result = new JsonSlurper().parseText(response)
+    if (!result.error) MarketplaceApplicationVersions.save(api.keyValue, result.code as String, result.version as String)
+    response
+}
+
+/** Возвращает известные версии приложений, установленных через Marketplace. */
+String getInstalledApplicationVersions(List<String> codes) {
+    JsonOutput.toJson(codes.collectEntries { code -> [(code): MarketplaceApplicationVersions.get(api.keyValue, code)] })
+}
+
+/** Отдельный ключ для каждого приложения исключает перезапись версий соседних пакетов. */
+class MarketplaceApplicationVersions {
+    private static String key(String code) {
+        if (!code?.trim()) throw new IllegalArgumentException('Не указан код приложения')
+        'application-version:' + code.trim().toLowerCase(java.util.Locale.ROOT)
+    }
+
+    static String get(def storage, String code) {
+        String value = storage.get('nsmp-marketplace', key(code))
+        if (value == null) return null
+        def record = new JsonSlurper().parseText(value)
+        if (!(record instanceof Map) || !(record.code instanceof String) || !(record.version instanceof String)) {
+            throw new IllegalArgumentException('Некорректная сохранённая версия приложения')
+        }
+        record.version
+    }
+
+    static void save(def storage, String code, String version) {
+        if (!version?.trim()) throw new IllegalArgumentException('Не указана версия приложения')
+        if (!storage.put('nsmp-marketplace', key(code), JsonOutput.toJson([code: code, version: version]))) {
+            throw new IllegalStateException('Приложение установлено, но не удалось сохранить его версию')
+        }
+    }
 }
 
 /**

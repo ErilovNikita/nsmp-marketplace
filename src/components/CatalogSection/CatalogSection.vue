@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<CatalogSectionProps>(), {
   filterTypes: () => Object.values(ItemType),
   showTypeFilter: true,
   showInstallationColumns: true,
+  showUserRepositories: false,
   available: true,
   unavailableMessage: '',
 })
@@ -58,8 +59,8 @@ defineEmits<CatalogSectionEmits>()
         :aria-pressed="tableView"
         @click="tableView = !tableView"
       >Вид отображения</Button>
-      <UserRepositories 
-        v-if="canDetectInstalled"
+      <UserRepositories
+        v-if="canDetectInstalled && showUserRepositories"
       />
     </div>
     <p v-if="!available">{{ unavailableMessage }}</p>

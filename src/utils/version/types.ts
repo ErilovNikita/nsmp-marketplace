@@ -1,6 +1,7 @@
 export interface GitHubVersionOptions {
   owner: string
   repo: string
+  token?: string
 }
 
 export interface GitLabVersionOptions {

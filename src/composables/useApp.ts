@@ -5,7 +5,8 @@ import { openNotification, parseNsmpTheme } from '@minitwiks/nsmp-vue-components
 import type { ItemProps } from '../components/Item'
 import { ItemType } from '../components/Item/types'
 import { loadCatalog } from '../services/catalog'
-import { nsmp, ApplicationParameters } from '../services/nsmp'
+import { nsmp } from '../services/nsmp'
+import type { ApplicationParameters } from '../services/nsmp'
 import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from '../utils/theme'
 
 export function useApp() {
@@ -48,7 +49,7 @@ export function useApp() {
     loading.value = true
     error.value = ''
     try {
-      all.value = await loadCatalog(buildIn.value)
+      all.value = await loadCatalog(buildIn.value, parameters.value)
       tabs.value.solutions!.badge = solutions.value.length
       tabs.value.installed!.badge = installed.value.length
       tabs.value.devtools!.badge = devtools.value.length
@@ -60,9 +61,15 @@ export function useApp() {
   }
 
   onMounted(async () => {
+    if (canDetectInstalled) {
+      try {
+        parameters.value = await nsmp.applications.getParameters()
+      } catch {
+        // Параметры необязательны: каталог работает и без проверки обновлений.
+        parameters.value = undefined
+      }
+    }
     void refreshCatalog()
-
-    parameters.value = await nsmp.applications.getParameters()
 
     try {
       const themeCode: string = await getCurrentUserTheme(jsApi.getCurrentUser().uuid)

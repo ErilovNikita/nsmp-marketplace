@@ -1,6 +1,8 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
 import { nsmp } from './nsmp'
+import type { ApplicationParameters } from './nsmp'
+import { compareVersions, getLastVersion } from '../utils/version'
 
 const types = {
   application: ItemType.Application,
@@ -52,7 +54,7 @@ interface Catalog {
   items: CatalogItem[]
 }
 
-export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
+export async function loadCatalog(buildIn = false, parameters?: ApplicationParameters): Promise<ItemProps[]> {
   const response = await fetch(`${import.meta.env.BASE_URL}catalog.json`, { cache: 'no-cache' })
   if (!response.ok) throw new Error(`Не удалось загрузить каталог (HTTP ${response.status})`)
 
@@ -64,6 +66,19 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
   const installationVersion = !import.meta.env.DEV && buildIn
     ? await nsmp.installation.getVersion()
     : undefined
+
+  const token = parameters?.githubToken?.trim()
+  let installedVersions: Record<string, string | null> = {}
+  if (token && !import.meta.env.DEV && buildIn) {
+    try {
+      installedVersions = await nsmp.applications.installedVersions(
+        catalog.items.filter(item => item.type === 'application').map(item => item.id),
+      )
+    } catch {
+      // Старый контроллер или недоступное хранилище не блокируют каталог.
+    }
+  }
+  const releases = new Map<string, Promise<string>>()
 
   return Promise.all(catalog.items.map(async item => {
     if ((item.supportedVersions !== undefined
@@ -82,6 +97,23 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
         : item.type === 'theme'
         ? await nsmp.themes.exists(item.id)
         : item.modules?.length ? await nsmp.modules.exists(item.modules) : false
+    }
+
+    let updateAvailable = false
+    const currentVersion = installedVersions[item.id]
+    if (token && installed && item.type === 'application' && currentVersion && item.repository) {
+      const match = item.repository.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/i)
+      if (match) {
+        try {
+          const owner = match[1]!
+          const repo = match[2]!.replace(/\.git$/i, '')
+          const key = `${owner}/${repo}`.toLowerCase()
+          if (!releases.has(key)) releases.set(key, getLastVersion({ service: 'github', owner, repo, token }))
+          updateAvailable = compareVersions(currentVersion, await releases.get(key)!) < 0
+        } catch {
+          // Ошибки GitHub и неизвестные форматы версий не блокируют остальные пакеты.
+        }
+      }
     }
 
     return {
@@ -117,7 +149,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
         supported: installationVersion === undefined
           ? false
           : nsmp.versions.isSupported(installationVersion, item.supportedVersions),
-        updateAvailable: false,
+        updateAvailable,
       },
     }
   }))

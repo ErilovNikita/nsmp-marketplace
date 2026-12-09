@@ -11,6 +11,7 @@ import type { GitHubRelease, GitHubVersionOptions } from './types'
 export const getGitHubReleaseTags = async ({
   owner,
   repo,
+  token,
 }: GitHubVersionOptions): Promise<string[]> => {
   if (!owner.trim() || !repo.trim()) {
     throw new Error('GitHub owner and repository must not be empty')
@@ -20,6 +21,7 @@ export const getGitHubReleaseTags = async ({
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   }
+  if (token?.trim()) headers.Authorization = `Bearer ${token.trim()}`
 
   try {
     const url = new URL(

@@ -3,6 +3,19 @@ import test from 'node:test'
 import type { IJsApi } from '@minitwiks/js-api'
 import { NsmpConnector } from '../src/services/nsmp.ts'
 
+test('reads stored application versions including applications without a saved version', async () => {
+    const versions = { app: 'v1.2.3', legacy: null }
+    for (const response of [versions, [versions]]) {
+        const api = {
+            restCallModule: async (...args: unknown[]) => {
+                assert.deepEqual(args, ['marketplace', 'getInstalledApplicationVersions', ['app', 'legacy']])
+                return response
+            },
+        } as unknown as IJsApi
+        assert.deepEqual(await new NsmpConnector(() => api).applications.installedVersions(['app', 'legacy']), versions)
+    }
+})
+
 test('previews release notes and confirms installation with the same cached release token', async () => {
     const calls: unknown[][] = []
     const release = { token: 'release-snapshot', version: 'v3.0.0', notes: '## Изменения\nИсправлены ошибки.' }

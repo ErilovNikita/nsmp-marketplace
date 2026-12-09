@@ -102,6 +102,16 @@ class NsmpThemes {
 class NsmpApplications {
   constructor(private readonly transport: NsmpTransport) {}
 
+  async installedVersions(codes: string[]): Promise<Record<string, string | null>> {
+    const response = await this.transport.call('getInstalledApplicationVersions', codes)
+    const result = Array.isArray(response) ? response[0] : response
+    if (typeof result !== 'object' || result === null || Array.isArray(result)
+      || !Object.values(result).every(value => value === null || typeof value === 'string')) {
+      throw new Error('Некорректный ответ получения установленных версий')
+    }
+    return result as Record<string, string | null>
+  }
+
   async exists(code: string): Promise<boolean> {
     const response = await this.transport.call('checkEmbeddedApplication', code)
     const result = Array.isArray(response) ? response[0] : response

@@ -4,6 +4,7 @@ import { CatalogSection } from './components/CatalogSection'
 import { useApp } from './composables/useApp'
 
 const {
+  parameters,
   themeProperties,
   themeReady,
   canDetectInstalled,
@@ -24,6 +25,7 @@ const {
       <template #solutions>
         <CatalogSection
           :items="solutions"
+          :show-user-repositories="!!parameters?.githubToken?.trim()"
           :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
@@ -34,6 +36,7 @@ const {
       <template #installed>
         <CatalogSection
           :items="installed"
+          :show-user-repositories="!!parameters?.githubToken?.trim()"
           :filter-types="solutionTypes"
           :loading="loading"
           :error="error"
@@ -46,6 +49,7 @@ const {
       <template #devtools>
         <CatalogSection
           :items="devtools"
+          :show-user-repositories="!!parameters?.githubToken?.trim()"
           :show-type-filter="false"
           :show-installation-columns="false"
           :loading="loading"
