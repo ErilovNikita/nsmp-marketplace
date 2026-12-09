@@ -92,6 +92,20 @@ test('propagates installation errors to the interface', async () => {
     )
 })
 
+test('reports missing releases for both preview and installation', async () => {
+    const error = { error: { code: 'NO_PUBLISHED_RELEASE', message: 'Опубликованные релизы приложения не обнаружены.' } }
+    for (const response of [error, [error]]) {
+        const api = { restCallModule: async () => response } as unknown as IJsApi
+        const applications = new NsmpConnector(() => api).applications
+        await assert.rejects(applications.latestRelease('https://github.com/owner/app'), {
+            message: error.error.message,
+        })
+        await assert.rejects(applications.install('https://github.com/owner/app', 'app', 'App'), {
+            message: error.error.message,
+        })
+    }
+})
+
 test('decodes JSON error messages and preserves plain text responses', async () => {
     const cases = [
         { response: String.raw`["Приложение с кодом \u0027SDKeysWork\u0027 уже существует."]`, expected: "Приложение с кодом 'SDKeysWork' уже существует." },

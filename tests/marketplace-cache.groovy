@@ -26,7 +26,9 @@ URL.setURLStreamHandlerFactory({ protocol ->
                 void connect() {}
                 void disconnect() {}
                 boolean usingProxy() { false }
+                int getResponseCode() { url.path.contains('/no-releases/') ? 404 : 200 }
                 InputStream getInputStream() {
+                    assert !url.path.contains('/no-releases/'): '404 must be handled before reading the response body'
                     if (url.host == 'api.github.com') {
                         apiRequests++
                         return new ByteArrayInputStream(JsonOutput.toJson([
@@ -97,3 +99,13 @@ try {
 (1..101).each { controller.getLatestApplicationRelease("https://github.com/owner/app${it}") }
 assert entries.size() == 100
 println 'Release cache: concurrent requests and size limit passed'
+
+def missingPreview = json.parseText(controller.getLatestApplicationRelease('https://github.com/owner/no-releases'))
+assert missingPreview.error.code == 'NO_PUBLISHED_RELEASE'
+assert missingPreview.error.message == 'Опубликованные релизы приложения не обнаружены.'
+int downloadsBefore = downloads
+def missingInstall = json.parseText(controller.installEmbeddedApplication('https://github.com/owner/no-releases', 'app', 'App'))
+assert missingInstall == missingPreview
+assert downloads == downloadsBefore
+assert !entries.values().any { it.path == 'owner/no-releases' }
+println 'Missing releases: preview and installation return a readable error without downloading or caching'

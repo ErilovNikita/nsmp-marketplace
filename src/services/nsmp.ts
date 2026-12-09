@@ -77,6 +77,7 @@ class NsmpApplications {
   async latestRelease(repository: string): Promise<ApplicationRelease> {
     const response = await this.transport.call('getLatestApplicationRelease', repository)
     const result = Array.isArray(response) ? response[0] : response
+    assertReleaseAvailable(result)
     if (typeof result !== 'object' || result === null
       || !('token' in result) || typeof result.token !== 'string' || !result.token
       || !('version' in result) || typeof result.version !== 'string'
@@ -90,10 +91,19 @@ class NsmpApplications {
     const params = releaseToken === undefined ? [repository, code, title] : [repository, code, title, releaseToken]
     const response = await this.transport.call('installEmbeddedApplication', ...params)
     const result = Array.isArray(response) ? response[0] : response
+    assertReleaseAvailable(result)
     // Старый контроллер не возвращает версию: установку всё равно считаем успешной.
     const version = typeof result === 'object' && result !== null && 'version' in result
       && typeof result.version === 'string' ? result.version.trim() : undefined
     return { version: version || undefined }
+  }
+}
+
+function assertReleaseAvailable(result: unknown): void {
+  if (typeof result === 'object' && result !== null && 'error' in result
+    && typeof result.error === 'object' && result.error !== null
+    && 'code' in result.error && result.error.code === 'NO_PUBLISHED_RELEASE') {
+    throw new Error('Опубликованные релизы приложения не обнаружены.')
   }
 }
 

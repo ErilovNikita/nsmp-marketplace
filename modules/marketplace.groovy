@@ -59,6 +59,7 @@ class MarketplaceController {
 
     static String getLatestApplicationRelease(String repository) {
         def release = latestRelease(repositoryPath(repository))
+        if (release.error) return JsonOutput.toJson(release)
         return JsonOutput.toJson([token: release.token, version: release.version, notes: release.notes])
     }
 
@@ -77,6 +78,9 @@ class MarketplaceController {
         connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
         def release
         try {
+            if (connection.responseCode == 404) {
+                return [error: [code: 'NO_PUBLISHED_RELEASE', message: 'Опубликованные релизы приложения не обнаружены.']]
+            }
             connection.inputStream.withCloseable { stream ->
                 release = new JsonSlurper().parse(stream, 'UTF-8')
             }
@@ -129,6 +133,7 @@ class MarketplaceController {
     static String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
         String path = repositoryPath(repository)
         def release = releaseToken == null ? latestRelease(path) : confirmedRelease(path, releaseToken)
+        if (release.error) return JsonOutput.toJson(release)
         URL downloadUrl = new URL(release.downloadUrl as String)
         def download = downloadUrl.openConnection()
         download.setConnectTimeout(15000)
