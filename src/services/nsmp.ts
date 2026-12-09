@@ -4,6 +4,12 @@ const CONTROLLER_MODULE_CODE = 'marketplace'
 
 type ApiProvider = () => IJsApi
 
+export interface ApplicationRelease {
+  token: string
+  version: string
+  notes: string
+}
+
 function decodeErrorMessage(message: string): string {
   try {
     const decoded: unknown = JSON.parse(message)
@@ -68,8 +74,26 @@ class NsmpApplications {
     return result
   }
 
-  async install(repository: string, code: string, title: string): Promise<void> {
-    await this.transport.call('installEmbeddedApplication', repository, code, title)
+  async latestRelease(repository: string): Promise<ApplicationRelease> {
+    const response = await this.transport.call('getLatestApplicationRelease', repository)
+    const result = Array.isArray(response) ? response[0] : response
+    if (typeof result !== 'object' || result === null
+      || !('token' in result) || typeof result.token !== 'string' || !result.token
+      || !('version' in result) || typeof result.version !== 'string'
+      || !('notes' in result) || typeof result.notes !== 'string') {
+      throw new Error('Некорректный ответ получения релиза приложения')
+    }
+    return { token: result.token, version: result.version, notes: result.notes }
+  }
+
+  async install(repository: string, code: string, title: string, releaseToken?: string): Promise<{ version?: string }> {
+    const params = releaseToken === undefined ? [repository, code, title] : [repository, code, title, releaseToken]
+    const response = await this.transport.call('installEmbeddedApplication', ...params)
+    const result = Array.isArray(response) ? response[0] : response
+    // Старый контроллер не возвращает версию: установку всё равно считаем успешной.
+    const version = typeof result === 'object' && result !== null && 'version' in result
+      && typeof result.version === 'string' ? result.version.trim() : undefined
+    return { version: version || undefined }
   }
 }
 

@@ -25,8 +25,12 @@ Boolean checkEmbeddedApplication(String code) {
     MarketplaceController.checkEmbeddedApplication(code)
 }
 
-String installEmbeddedApplication(String repository, String code, String title) {
-    MarketplaceController.installEmbeddedApplication(repository, code, title)
+String getLatestApplicationRelease(String repository) {
+    MarketplaceController.getLatestApplicationRelease(repository)
+}
+
+String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
+    MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
 }
 
 String getInstallationVersion() {
@@ -39,31 +43,34 @@ Boolean checkTheme(String themeCode) {
 
 /** Логика контроллера; вспомогательные методы не публикуются модулем как REST. */
 class MarketplaceController {
-    static Boolean checkModule(Map modules, List<String> code) {
-        code.any { modules.containsKey(it) }
-    }
+    // Кеш разделяется запросами к модулю в пределах JVM; ZIP в памяти не храним.
+    private static final long RELEASE_TTL_MS = 10 * 60 * 1000L
+    private static final long CONFIRMATION_TTL_MS = 60 * 60 * 1000L
+    private static final int MAX_RELEASES = 100
+    private static final Map<String, Map> RELEASES = new LinkedHashMap<String, Map>()
 
-    static Boolean checkEmbeddedApplication(String code) {
-        findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
-    }
-
-    /** Коды ВП уникальны без учёта регистра, в отличие от getApplication(code). */
-    private static EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
-        if (!code) return null
-        def application = service.getApplication(code)
-        if (application != null) return application
-        return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
-    }
-
-    /** Скачивает единственный ZIP-asset последнего опубликованного релиза GitHub. */
-    static String installEmbeddedApplication(String repository, String code, String title) {
+    private static String repositoryPath(String repository) {
         def match = repository =~ /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/
         if (!match.matches()) {
             throw new IllegalArgumentException('Укажите репозиторий в формате https://github.com/owner/repo')
         }
-        String owner = match[0][1]
-        String repo = match[0][2].replaceFirst(/\.git$/, '')
-        def connection = new URL("https://api.github.com/repos/${owner}/${repo}/releases/latest").openConnection()
+        return "${match[0][1]}/${match[0][2].replaceFirst(/\.git$/, '')}".toLowerCase(java.util.Locale.ROOT)
+    }
+
+    static String getLatestApplicationRelease(String repository) {
+        def release = latestRelease(repositoryPath(repository))
+        return JsonOutput.toJson([token: release.token, version: release.version, notes: release.notes])
+    }
+
+    // Синхронизация предотвращает одновременные одинаковые запросы при холодном кеше.
+    private static synchronized Map latestRelease(String path) {
+        long now = System.currentTimeMillis()
+        RELEASES.values().removeAll { now - (it.cachedAt as long) >= CONFIRMATION_TTL_MS }
+        def cached = RELEASES.values().findAll { it.path == path && now - (it.cachedAt as long) < RELEASE_TTL_MS }
+            .max { it.cachedAt }
+        if (cached != null) return cached
+
+        def connection = new URL("https://api.github.com/repos/${path}/releases/latest").openConnection()
         connection.setConnectTimeout(15000)
         connection.setReadTimeout(60000)
         connection.setRequestProperty('Accept', 'application/vnd.github+json')
@@ -80,11 +87,49 @@ class MarketplaceController {
         if (archives.size() != 1) {
             throw new IllegalArgumentException('Последний релиз должен содержать один ZIP-asset сборки ВП')
         }
-        def asset = archives[0]
-        URL downloadUrl = new URL(asset.browser_download_url as String)
+        URL downloadUrl = new URL(archives[0].browser_download_url as String)
         if (downloadUrl.protocol != 'https' || downloadUrl.host != 'github.com') {
             throw new IllegalArgumentException('Некорректная ссылка на ZIP релиза GitHub')
         }
+        String token = UUID.randomUUID().toString()
+        Map snapshot = [token: token, path: path, cachedAt: System.currentTimeMillis(),
+                        version: release.tag_name, notes: release.body ?: '',
+                        downloadUrl: downloadUrl.toString(), fileName: archives[0].name]
+        while (RELEASES.size() >= MAX_RELEASES) RELEASES.remove(RELEASES.keySet().iterator().next())
+        RELEASES[token] = snapshot
+        return snapshot
+    }
+
+    private static synchronized Map confirmedRelease(String path, String token) {
+        def release = RELEASES[token]
+        if (release == null || release.path != path ||
+            System.currentTimeMillis() - (release.cachedAt as long) >= CONFIRMATION_TTL_MS) {
+            throw new IllegalArgumentException('Данные релиза устарели. Закройте окно и откройте описание обновления заново.')
+        }
+        return release
+    }
+
+    static Boolean checkModule(Map modules, List<String> code) {
+        code.any { modules.containsKey(it) }
+    }
+
+    static Boolean checkEmbeddedApplication(String code) {
+        findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
+    }
+
+    /** Коды ВП уникальны без учёта регистра, в отличие от getApplication(code). */
+    private static EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
+        if (!code) return null
+        def application = service.getApplication(code)
+        if (application != null) return application
+        return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
+    }
+
+    /** Скачивает ZIP показанного релиза без повторного обращения к GitHub API. */
+    static String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
+        String path = repositoryPath(repository)
+        def release = releaseToken == null ? latestRelease(path) : confirmedRelease(path, releaseToken)
+        URL downloadUrl = new URL(release.downloadUrl as String)
         def download = downloadUrl.openConnection()
         download.setConnectTimeout(15000)
         download.setReadTimeout(60000)
@@ -95,7 +140,11 @@ class MarketplaceController {
         } finally {
             download.disconnect()
         }
-        return uploadEmbeddedApplication(Base64.getEncoder().encodeToString(archive), asset.name as String, code, title)
+        def result = uploadEmbeddedApplication(Base64.getEncoder().encodeToString(archive), release.fileName as String, code, title)
+        // Версия относится к тому же релизу, из которого выбран скачанный ZIP.
+        result.version = release.version
+        // execmf/jsApi ожидает JSON-текст результата, а не объект Map.
+        return JsonOutput.toJson(result)
     }
 
     static String getInstallationVersion() {
@@ -119,7 +168,7 @@ class MarketplaceController {
      * Использует внутренние сервисы платформы, как SmpSyncUtils.uploadEa.
      * Ошибки передаются вызывающему коду; успех возвращается после обоих действий.
      */
-    private static String uploadEmbeddedApplication(String archiveBase64, String fileName, String code,
+    private static Map uploadEmbeddedApplication(String archiveBase64, String fileName, String code,
                                   String title, Integer minHeight = 1000, Boolean turnOff = false) {
         if (!archiveBase64?.trim()) {
             throw new IllegalArgumentException('Не передан ZIP приложения в Base64')
@@ -166,7 +215,6 @@ class MarketplaceController {
 
         dispatch.execute(new SaveEmbeddedApplicationAction(application, oldApplication == null))
         dispatch.execute(new SwitchEmbeddedApplicationAction(code, isOn))
-        // execmf/jsApi ожидает JSON-текст результата, а не объект Map.
-        return JsonOutput.toJson([code: code, fileUuid: fileUuid, on: isOn, created: oldApplication == null])
+        return [code: code, fileUuid: fileUuid, on: isOn, created: oldApplication == null]
     }
 }

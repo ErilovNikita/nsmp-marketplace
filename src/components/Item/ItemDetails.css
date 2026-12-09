@@ -218,6 +218,11 @@
     gap: 8px;
 }
 
+.item-details__release {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
 .item-details__actions :deep(.ant-btn + .ant-btn) {
     margin-inline-start: 0;
 }

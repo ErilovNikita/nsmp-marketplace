@@ -4,6 +4,7 @@ import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 import type { ItemProps } from './types'
 import { ItemType, ItemInstallType, iconsByType } from './types'
 import { nsmp } from '../../services/nsmp'
+import type { ApplicationRelease } from '../../services/nsmp'
 
 export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<boolean>) {
     const detailsElement = ref<HTMLElement>()
@@ -77,12 +78,44 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
     const docsUrl = computed(() => externalUrl(props.item.metadata.links?.docs))
     const packageUrl = computed(() => externalUrl(props.item.metadata.links?.website))
     const installing = ref(false)
+    const releaseOpen = ref(false)
+    const releaseLoading = ref(false)
+    const release = ref<ApplicationRelease>()
+    const releaseError = ref('')
     const installError = ref('')
     const hasAutoInstallation = computed(() => props.item.type === ItemType.Application && props.item.installation.type === ItemInstallType.Auto)
     const canInstall = computed(() => hasAutoInstallation.value && !import.meta.env.DEV && nsmp.installation.isEmbedded() && !!repositoryUrl.value)
-    watch(() => props.item.id, () => { installError.value = '' })
+    watch(() => props.item.id, () => {
+        installError.value = ''
+        releaseOpen.value = false
+        release.value = undefined
+    })
+    watch(open, value => { if (!value) releaseOpen.value = false })
 
-    async function installApplication() {
+    async function requestInstallation() {
+        if (!props.state.installed) return installApplication()
+        if (installing.value || releaseLoading.value || !canInstall.value || !repositoryUrl.value) return
+        const item = props.item
+        releaseOpen.value = true
+        releaseLoading.value = true
+        release.value = undefined
+        releaseError.value = ''
+        try {
+            const result = await nsmp.applications.latestRelease(repositoryUrl.value)
+            if (props.item === item) release.value = result
+        } catch (cause) {
+            if (props.item === item) releaseError.value = cause instanceof Error ? cause.message : String(cause)
+        } finally {
+            releaseLoading.value = false
+        }
+    }
+
+    async function confirmUpdate() {
+        if (!releaseOpen.value || !release.value || releaseLoading.value) return
+        await installApplication(release.value.token)
+    }
+
+    async function installApplication(releaseToken?: string) {
         if (installing.value || !canInstall.value || !repositoryUrl.value) return
         installing.value = true
         installError.value = ''
@@ -90,19 +123,21 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
         const { item, state } = props
         const wasInstalled = state.installed
         try {
-            await nsmp.applications.install(repositoryUrl.value, item.id, item.name)
+            const { version } = await nsmp.applications.install(repositoryUrl.value, item.id, item.name, releaseToken)
             state.installed = true
             state.updateAvailable = false
+            if (props.item === item) releaseOpen.value = false
             openNotification({
                 title: wasInstalled ? 'Приложение обновлено' : 'Приложение установлено',
                 description: wasInstalled
-                    ? `Приложение «${item.name}» успешно обновлено${item.metadata.version ? ` до версии ${item.metadata.version}` : ''}.`
-                    : `Приложение «${item.name}»${item.metadata.version ? ` версии ${item.metadata.version}` : ''} успешно установлено.`,
+                    ? `Приложение «${item.name}» успешно обновлено${version ? ` до версии ${version}` : ''}.`
+                    : `Приложение «${item.name}»${version ? ` версии ${version}` : ''} успешно установлено.`,
                 type: 'success',
             })
         } catch (cause) {
             const message = cause instanceof Error ? cause.message : String(cause)
             if (props.item.id === item.id) installError.value = message
+            if (props.item === item && releaseToken) releaseError.value = message
             openNotification({ title: 'Не удалось установить приложение', description: message, type: 'error' })
         } finally {
             installing.value = false
@@ -120,6 +155,11 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
         installing,
         hasAutoInstallation,
         canInstall,
-        installApplication,
+        releaseOpen,
+        releaseLoading,
+        release,
+        releaseError,
+        requestInstallation,
+        confirmUpdate,
     }
 }

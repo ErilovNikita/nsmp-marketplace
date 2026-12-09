@@ -18,7 +18,12 @@ const {
     installing,
     hasAutoInstallation,
     canInstall,
-    installApplication,
+    releaseOpen,
+    releaseLoading,
+    release,
+    releaseError,
+    requestInstallation,
+    confirmUpdate,
 } = useItemDetailsContext(props, open)
 </script>
 
@@ -86,14 +91,30 @@ const {
                 <Button
                     v-if="hasAutoInstallation"
                     type="primary"
-                    :loading="installing"
-                    :disabled="!canInstall || installing"
-                    @click="installApplication"
-                    :icon="!installing ? (state.installed ? RefreshIcon : DownloadIcon) : undefined"
+                    :loading="(!state.installed && installing) || releaseLoading"
+                    :disabled="!canInstall || (!state.installed && installing) || releaseLoading"
+                    @click="requestInstallation"
+                    :icon="state.installed ? RefreshIcon : !installing ? DownloadIcon : undefined"
                 >
                     {{ state.installed ? 'Обновить' : 'Установить' }}
                 </Button>
                 <Button type="text" @click="open = false">Закрыть</Button>
+            </div>
+        </template>
+    </Modal>
+    <Modal v-model:open="releaseOpen" title="Подтверждение обновления" :width="760" :get-container="false">
+        <div class="item-details item-details__release" aria-live="polite">
+            <p v-if="releaseLoading" role="status">Загружаем описание последнего релиза…</p>
+            <template v-else-if="release">
+                <h2 class="item-details__heading">{{ item.name }} — {{ release.version }}</h2>
+                <ItemMarkdown :source="release.notes || 'Автор не добавил описание изменений для этого релиза.'" />
+            </template>
+            <p v-if="releaseError" role="alert">{{ releaseError }}</p>
+        </div>
+        <template #footer>
+            <div class="item-details__actions">
+                <Button type="primary" :loading="installing" :disabled="!release || releaseLoading || installing || !!releaseError" @click="confirmUpdate">Да, установить</Button>
+                <Button type="text" :disabled="installing" @click="releaseOpen = false">Отмена</Button>
             </div>
         </template>
     </Modal>

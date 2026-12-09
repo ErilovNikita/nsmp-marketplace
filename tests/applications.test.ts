@@ -3,18 +3,60 @@ import test from 'node:test'
 import type { IJsApi } from '@minitwiks/js-api'
 import { NsmpConnector } from '../src/services/nsmp.ts'
 
+test('previews release notes and confirms installation with the same cached release token', async () => {
+    const calls: unknown[][] = []
+    const release = { token: 'release-snapshot', version: 'v3.0.0', notes: '## Изменения\nИсправлены ошибки.' }
+    const api = {
+        restCallModule: async (...args: unknown[]) => {
+            calls.push(args)
+            return args[1] === 'getLatestApplicationRelease' ? [release] : [{ version: release.version }]
+        },
+    } as unknown as IJsApi
+    const applications = new NsmpConnector(() => api).applications
+    const preview = await applications.latestRelease('https://github.com/owner/app')
+    assert.deepEqual(preview, release)
+    assert.equal(calls.length, 1)
+    const installed = await applications.install('https://github.com/owner/app', 'app', 'Приложение', preview.token)
+    assert.equal(installed.version, preview.version)
+    assert.deepEqual(calls, [
+        ['marketplace', 'getLatestApplicationRelease', 'https://github.com/owner/app'],
+        ['marketplace', 'installEmbeddedApplication', 'https://github.com/owner/app', 'app', 'Приложение', 'release-snapshot'],
+    ])
+})
+
+test('rejects invalid release previews before confirmation', async () => {
+    for (const response of [null, {}, [{ version: 'v1', notes: '' }], { token: '', version: 'v1', notes: '' }]) {
+        const api = { restCallModule: async () => response } as unknown as IJsApi
+        await assert.rejects(new NsmpConnector(() => api).applications.latestRelease('https://github.com/owner/app'), /Некорректный ответ/)
+    }
+})
+
 test('installs an application through the marketplace module with repository, code and title', async () => {
     const calls: unknown[][] = []
     const api = {
         restCallModule: async (...args: unknown[]) => {
             calls.push(args)
             // execmf возвращает JSON-текст результата внутри массива ответов.
-            const response = [JSON.stringify({ code: 'app', fileUuid: 'file-uuid', on: true, created: true })]
+            const response = [JSON.stringify({ code: 'app', fileUuid: 'file-uuid', on: true, created: true, version: 'v2.3.4' })]
             return response.map(value => JSON.parse(value))
         },
     } as unknown as IJsApi
-    await new NsmpConnector(() => api).applications.install('https://github.com/owner/app', 'app', 'Приложение')
+    const result = await new NsmpConnector(() => api).applications.install('https://github.com/owner/app', 'app', 'Приложение')
+    assert.equal(result.version, 'v2.3.4')
     assert.deepEqual(calls, [['marketplace', 'installEmbeddedApplication', 'https://github.com/owner/app', 'app', 'Приложение']])
+})
+
+test('reads release versions from direct responses and tolerates older controllers', async () => {
+    for (const [response, version] of [
+        [{ version: 'v1.2.3' }, 'v1.2.3'],
+        [{ created: true }, undefined],
+        [[{ created: true }], undefined],
+        [{ version: null }, undefined],
+    ] as const) {
+        const api = { restCallModule: async () => response } as unknown as IJsApi
+        const result = await new NsmpConnector(() => api).applications.install('https://github.com/owner/app', 'app', 'Приложение')
+        assert.equal(result.version, version)
+    }
 })
 
 test('checks application modules from the manifest', async () => {
