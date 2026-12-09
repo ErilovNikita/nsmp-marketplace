@@ -8,6 +8,12 @@
 </p>
 
 <p align="center">
+  <a href="https://erilovnikita.github.io/nsmp-marketplace/">
+    <img src="https://img.shields.io/badge/Открыть_Marketplace_онлайн-2563EB?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Открыть онлайн версию" />
+  </a>
+</p>
+
+<p align="center">
   <a href="catalog/README.md">Добавить пакет</a> ·
   <a href="https://github.com/ErilovNikita/nsmp-marketplace/issues">Обратная связь</a> ·
   <a href="LICENSE">Лицензия MIT</a>
