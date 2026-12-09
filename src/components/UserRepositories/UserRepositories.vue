@@ -5,6 +5,7 @@ import { Input, Select, Spin, Table } from 'ant-design-vue'
 import { LinkIcon, RemoveIcon } from 'nsmp-icons/vue'
 import { ItemType } from '../Item/types'
 import { nsmp } from '../../services/nsmp'
+import { PlusIcon } from 'nsmp-icons/vue'
 
 interface Repository {
   id: string
@@ -44,7 +45,7 @@ const typeOptions = Object.values(ItemType).map(value => ({ value, label: value 
 const columns = [
   { title: 'URL', key: 'url', width: '50%' },
   { title: 'Тип репозитория', key: 'type' },
-  { title: 'Действия', key: 'actions', width: 100 },
+  { title: 'Удалить', key: 'actions', width: 100 },
 ]
 
 watch(open, async value => {
@@ -126,7 +127,7 @@ async function save() {
           <Spin size="large" />
         </div>
         <fieldset v-else :disabled="saving || !loaded" class="repositories__fields">
-          <Table :columns="columns" :data-source="rows" row-key="id" :pagination="false" size="small"
+          <Table :columns="columns" :data-source="rows" row-key="id" :pagination="false"
             :scroll="{ x: 660 }" :locale="{ emptyText: 'Репозитории пока не добавлены' }">
             <template #bodyCell="{ column, record, index }">
               <Input :disabled="loading || saving || !loaded" v-if="column.key === 'url'" v-model:value="record.url"
@@ -141,13 +142,13 @@ async function save() {
               </Button>
             </template>
           </Table>
-          <Button size="small" :disabled="!loaded || loading || saving" @click="addRow">Добавить репозиторий</Button>
+          <Button type="text" :disabled="!loaded || loading || saving" @click="addRow" :icon="PlusIcon">Добавить репозиторий</Button>
         </fieldset>
       </div>
       <template #footer>
         <div class="repositories__actions">
-          <Button type="text" :disabled="loading || saving" @click="open = false">Отмена</Button>
           <Button type="primary" :disabled="!loaded || loading" :loading="saving" @click="save">Сохранить</Button>
+          <Button type="text" :disabled="loading || saving" @click="open = false">Отмена</Button>
         </div>
       </template>
     </Modal>
