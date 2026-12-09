@@ -17,31 +17,249 @@ import ru.naumen.metainfo.shared.embeddedapplication.EmbeddedApplicationType
 import ru.naumen.metainfo.shared.ui.LocalizedString
 import java.util.Base64
 
+/**
+ * Проверяет наличие хотя бы одного из указанных серверных модулей.
+ *
+ * @param code список кодов модулей
+ * @return true, если найден хотя бы один модуль
+ */
 Boolean checkModule(List<String> code) {
     MarketplaceController.checkModule(modules as Map, code)
 }
 
+/**
+ * Проверяет наличие встроенного приложения без учёта регистра кода.
+ *
+ * @param code код встроенного приложения
+ * @return true, если приложение найдено
+ */
 Boolean checkEmbeddedApplication(String code) {
     MarketplaceController.checkEmbeddedApplication(code)
 }
 
+/**
+ * Возвращает описание последнего релиза приложения из GitHub для подтверждения установки.
+ *
+ * @param repository HTTPS-ссылка на репозиторий GitHub
+ * @return JSON с token, version и notes либо ошибкой NO_PUBLISHED_RELEASE
+ * @throws IllegalArgumentException URL или ZIP-asset релиза некорректен
+ * @throws IOException не удалось получить релиз из GitHub
+ */
 String getLatestApplicationRelease(String repository) {
     MarketplaceController.getLatestApplicationRelease(repository)
 }
 
+/**
+ * Скачивает и устанавливает приложение из ZIP-asset релиза GitHub.
+ * При переданном токене использует ранее показанный релиз; без токена получает последний релиз.
+ *
+ * @param repository HTTPS-ссылка на репозиторий GitHub
+ * @param code код устанавливаемого приложения
+ * @param title название приложения
+ * @param releaseToken токен подтверждённого релиза; null для последнего релиза
+ * @return JSON с результатом установки и версией либо ошибкой NO_PUBLISHED_RELEASE
+ * @throws IllegalArgumentException параметры, архив или токен релиза некорректны
+ * @throws IOException не удалось получить релиз или скачать архив
+ */
 String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
     MarketplaceController.installEmbeddedApplication(repository, code, title, releaseToken)
 }
 
+/**
+ * Возвращает версию текущей инсталляции Naumen.
+ *
+ * @return версия инсталляции в виде JSON-строки
+ */
 String getInstallationVersion() {
     MarketplaceController.getInstallationVersion()
 }
 
+/**
+ * Проверяет наличие темы в метахранилище.
+ * При ошибке обращения к метахранилищу возвращает false.
+ *
+ * @param themeCode код темы
+ * @return true при успешном чтении темы; false при ошибке
+ */
 Boolean checkTheme(String themeCode) {
     MarketplaceController.checkTheme(themeCode)
 }
 
-/** Логика контроллера; вспомогательные методы не публикуются модулем как REST. */
+/**
+ * Загружает общий список пользовательских репозиториев инсталляции из key-value хранилища.
+ *
+ * @return JSON-объект с массивом repositories; массив пуст, если запись отсутствует
+ * @throws IllegalArgumentException сохранённые данные не соответствуют модели репозитория
+ * @throws groovy.json.JsonException сохранённый JSON повреждён
+ */
+String getUserRepositories() {
+    JsonOutput.toJson([repositories: MarketplaceRepositories.get(api.keyValue)])
+}
+
+/**
+ * Заменяет общий список репозиториев в key-value хранилище.
+ * Входной JSON преобразуется в DTO до передачи сервису хранения.
+ *
+ * @param repositoriesJson JSON-массив репозиториев с полями url и type
+ * @return JSON-объект с сохранённым массивом repositories
+ * @throws IllegalArgumentException данные некорректны или содержат дубликаты
+ * @throws groovy.json.JsonException входная строка не является корректным JSON
+ * @throws IllegalStateException хранилище не подтвердило запись
+ */
+String saveUserRepositories(String repositoriesJson) {
+    List<UserRepositoryDto> repositories = UserRepositoryJson.read(repositoriesJson)
+    JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repositories)])
+}
+
+/**
+ * Неизменяемая модель пользовательского репозитория с проверенными URL и типом.
+ * Поддерживает GitHub и GitLab на произвольных HTTP(S)-хостах, включая локальные инсталляции.
+ */
+class UserRepositoryDto {
+    final String url
+    final String type
+    private static final List<String> TYPES = ['Встроенное приложение', 'Модуль', 'Скрипт кастомизации', 'Тема', 'Разработка']
+
+    /**
+     * Создаёт модель репозитория с проверенным типом и нормализованным URL.
+     *
+     * @param url HTTP(S)-ссылка на репозиторий; допускаются вложенные группы и произвольный хост
+     * @param type тип пакета из списка поддерживаемых типов
+     * @throws IllegalArgumentException тип или URL репозитория некорректен
+     */
+    UserRepositoryDto(String url, String type) {
+        if (!TYPES.contains(type)) throw new IllegalArgumentException('Некорректный тип репозитория')
+        this.url = normalizeUrl(url)
+        this.type = type
+    }
+
+    /**
+     * Проверяет и нормализует URL репозитория GitHub или GitLab.
+     * Удаляет конечный слеш, суффикс .git и стандартный порт; приводит схему и хост к нижнему регистру.
+     * Разрешает HTTP(S), произвольные хосты, порты и вложенные группы.
+     *
+     * @param value исходный URL без учётных данных, query-параметров и фрагмента
+     * @return нормализованный ASCII URL с сохранением регистра пути
+     * @throws IllegalArgumentException URL или путь репозитория некорректен
+     */
+    private static String normalizeUrl(String value) {
+        URI uri
+        try {
+            uri = new URI(value?.trim() ?: '')
+        } catch (Exception ignored) {
+            throw new IllegalArgumentException('Некорректный URL репозитория')
+        }
+        if (!(uri.scheme?.toLowerCase(java.util.Locale.ROOT) in ['http', 'https']) || !uri.host ||
+            uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null || uri.port > 65535) {
+            throw new IllegalArgumentException('Укажите HTTP(S) URL репозитория без логина, пароля и параметров')
+        }
+        String path = (uri.rawPath ?: '').replaceFirst(/\/$/, '').replaceFirst(/(?i)\.git$/, '')
+        def segments = path.split('/', -1).toList().drop(1)
+        if (segments.size() < 2 || segments.any { !it || it in ['.', '..'] || !(it ==~ /[a-zA-Z0-9_.-]+/) }) {
+            throw new IllegalArgumentException('URL должен содержать группу и имя репозитория; вложенные группы поддерживаются')
+        }
+        String scheme = uri.scheme.toLowerCase(java.util.Locale.ROOT)
+        int port = uri.port
+        if ((scheme == 'http' && port == 80) || (scheme == 'https' && port == 443)) port = -1
+        return new URI(scheme, null, uri.host.toLowerCase(java.util.Locale.ROOT), port, path, null, null).toASCIIString()
+    }
+
+    /**
+     * Преобразует объект, прочитанный из JSON, в проверенный DTO.
+     *
+     * @param value объект Map с текстовыми полями url и type
+     * @return модель репозитория с нормализованным URL
+     * @throws IllegalArgumentException структура, тип или URL некорректны
+     */
+    static UserRepositoryDto fromValue(Object value) {
+        if (!(value instanceof Map) || !(value.url instanceof String) || !(value.type instanceof String)) {
+            throw new IllegalArgumentException('Некорректные URL или тип репозитория')
+        }
+        new UserRepositoryDto(value.url as String, value.type as String)
+    }
+}
+
+/**
+ * Преобразует списки моделей репозиториев в JSON и обратно.
+ * Сохраняет формат JSON-массива для совместимости с ранее записанными данными.
+ */
+class UserRepositoryJson {
+    /**
+     * Десериализует JSON-массив в список DTO и проверяет уникальность URL без учёта регистра.
+     *
+     * @param json JSON-массив репозиториев в формате хранилища и API
+     * @return список проверенных моделей репозиториев
+     * @throws IllegalArgumentException структура или данные некорректны либо найдены дубликаты
+     * @throws groovy.json.JsonException строка не является корректным JSON
+     */
+    static List<UserRepositoryDto> read(String json) {
+        def values = new JsonSlurper().parseText(json)
+        if (!(values instanceof List)) throw new IllegalArgumentException('Список репозиториев должен быть массивом')
+        List<UserRepositoryDto> repositories = values.collect { UserRepositoryDto.fromValue(it) }
+        def seen = new HashSet<String>()
+        repositories.each { UserRepositoryDto repository ->
+            if (!seen.add(repository.url.toLowerCase(java.util.Locale.ROOT))) {
+                throw new IllegalArgumentException('Репозиторий уже добавлен')
+            }
+        }
+        repositories
+    }
+
+    /**
+     * Сериализует список DTO в JSON-массив для key-value хранилища.
+     *
+     * @param repositories список моделей репозиториев
+     * @return JSON-массив объектов с полями url и type
+     */
+    static String write(List<UserRepositoryDto> repositories) {
+        JsonOutput.toJson(repositories)
+    }
+}
+
+/**
+ * Хранит общий список пользовательских репозиториев инсталляции.
+ * Работает с DTO; сериализация выполняется только на границе key-value хранилища.
+ */
+class MarketplaceRepositories {
+    private static final String NAMESPACE = 'nsmp-marketplace'
+    private static final String KEY = 'user-repositories'
+
+    /**
+     * Читает JSON из key-value хранилища и сразу преобразует его в модели.
+     * Использует namespace nsmp-marketplace и ключ user-repositories.
+     *
+     * @param storage API key-value хранилища с методом get(namespace, key)
+     * @return список DTO; пустой список, если запись отсутствует
+     * @throws IllegalArgumentException сохранённые данные некорректны
+     * @throws groovy.json.JsonException сохранённый JSON повреждён
+     */
+    static List<UserRepositoryDto> get(def storage) {
+        String value = storage.get(NAMESPACE, KEY)
+        value == null ? [] : UserRepositoryJson.read(value)
+    }
+
+    /**
+     * Сериализует DTO и полностью заменяет список в key-value хранилище.
+     * Пустой список удаляет все репозитории из сохраняемого списка.
+     *
+     * @param storage API key-value хранилища с методом put(namespace, key, value)
+     * @param repositories список проверенных моделей репозиториев
+     * @return сохранённый список DTO
+     * @throws IllegalStateException хранилище не подтвердило запись
+     */
+    static List<UserRepositoryDto> save(def storage, List<UserRepositoryDto> repositories) {
+        if (!storage.put(NAMESPACE, KEY, UserRepositoryJson.write(repositories))) {
+            throw new IllegalStateException('Не удалось сохранить пользовательские репозитории')
+        }
+        repositories
+    }
+}
+
+/**
+ * Выполняет операции Marketplace с модулями, темами, встроенными приложениями и релизами GitHub.
+ * Вспомогательные методы класса не публикуются модулем как REST-методы.
+ * Кеш снимков релизов разделяется запросами в пределах JVM.
+ */
 class MarketplaceController {
     // Кеш разделяется запросами к модулю в пределах JVM; ZIP в памяти не храним.
     private static final long RELEASE_TTL_MS = 10 * 60 * 1000L
@@ -49,6 +267,14 @@ class MarketplaceController {
     private static final int MAX_RELEASES = 100
     private static final Map<String, Map> RELEASES = new LinkedHashMap<String, Map>()
 
+    /**
+     * Извлекает путь owner/repo из HTTPS-ссылки на GitHub.
+     * Удаляет суффикс .git и приводит путь к нижнему регистру для кеша релизов.
+     *
+     * @param repository URL репозитория GitHub
+     * @return путь owner/repo в нижнем регистре
+     * @throws IllegalArgumentException URL не соответствует формату репозитория GitHub
+     */
     private static String repositoryPath(String repository) {
         def match = repository =~ /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/
         if (!match.matches()) {
@@ -57,6 +283,14 @@ class MarketplaceController {
         return "${match[0][1]}/${match[0][2].replaceFirst(/\.git$/, '')}".toLowerCase(java.util.Locale.ROOT)
     }
 
+    /**
+     * Возвращает описание последнего релиза приложения из GitHub для подтверждения установки.
+     *
+     * @param repository HTTPS-ссылка на репозиторий GitHub
+     * @return JSON с token, version и notes либо ошибкой NO_PUBLISHED_RELEASE
+     * @throws IllegalArgumentException URL или ZIP-asset релиза некорректен
+     * @throws IOException не удалось получить релиз из GitHub
+     */
     static String getLatestApplicationRelease(String repository) {
         def release = latestRelease(repositoryPath(repository))
         if (release.error) return JsonOutput.toJson(release)
@@ -64,6 +298,16 @@ class MarketplaceController {
     }
 
     // Синхронизация предотвращает одновременные одинаковые запросы при холодном кеше.
+    /**
+     * Получает последний релиз GitHub и кеширует его снимок в памяти JVM.
+     * Повторно использует снимок в пределах RELEASE_TTL_MS; синхронизация предотвращает параллельные загрузки.
+     * Снимки сохраняются до CONFIRMATION_TTL_MS с ограничением MAX_RELEASES.
+     *
+     * @param path путь GitHub-репозитория в формате owner/repo
+     * @return снимок с токеном, версией, описанием и ZIP-ссылкой либо ошибка NO_PUBLISHED_RELEASE
+     * @throws IllegalArgumentException релиз не содержит единственный ZIP-asset или ссылка на него некорректна
+     * @throws IOException не удалось прочитать ответ GitHub
+     */
     private static synchronized Map latestRelease(String path) {
         long now = System.currentTimeMillis()
         RELEASES.values().removeAll { now - (it.cachedAt as long) >= CONFIRMATION_TTL_MS }
@@ -104,6 +348,14 @@ class MarketplaceController {
         return snapshot
     }
 
+    /**
+     * Находит ранее показанный снимок релиза по токену и проверяет срок подтверждения.
+     *
+     * @param path путь GitHub-репозитория owner/repo
+     * @param token токен снимка, полученный при предварительном просмотре
+     * @return снимок релиза из кеша
+     * @throws IllegalArgumentException токен отсутствует, истёк или принадлежит другому репозиторию
+     */
     private static synchronized Map confirmedRelease(String path, String token) {
         def release = RELEASES[token]
         if (release == null || release.path != path ||
@@ -113,15 +365,34 @@ class MarketplaceController {
         return release
     }
 
+    /**
+     * Проверяет наличие хотя бы одного из указанных серверных модулей.
+     *
+     * @param modules карта доступных серверных модулей по коду
+     * @param code список кодов модулей
+     * @return true, если найден хотя бы один модуль
+     */
     static Boolean checkModule(Map modules, List<String> code) {
         code.any { modules.containsKey(it) }
     }
 
+    /**
+     * Проверяет наличие встроенного приложения без учёта регистра кода.
+     *
+     * @param code код встроенного приложения
+     * @return true, если приложение найдено
+     */
     static Boolean checkEmbeddedApplication(String code) {
         findEmbeddedApplication(SpringContext.getInstance().getBean(EmbeddedApplicationService.class), code) != null
     }
 
-    /** Коды ВП уникальны без учёта регистра, в отличие от getApplication(code). */
+    /**
+     * Ищет встроенное приложение сначала по точному коду, затем без учёта регистра.
+     *
+     * @param service сервис встроенных приложений платформы
+     * @param code код приложения; пустое значение не выполняет поиск
+     * @return найденное приложение либо null
+     */
     private static EmbeddedApplication findEmbeddedApplication(EmbeddedApplicationService service, String code) {
         if (!code) return null
         def application = service.getApplication(code)
@@ -129,7 +400,18 @@ class MarketplaceController {
         return service.getApplications().find { it.code?.equalsIgnoreCase(code) }
     }
 
-    /** Скачивает ZIP показанного релиза без повторного обращения к GitHub API. */
+    /**
+     * Скачивает и устанавливает приложение из ZIP-asset релиза GitHub.
+     * При переданном токене использует ранее показанный релиз; без токена получает последний релиз.
+     *
+     * @param repository HTTPS-ссылка на репозиторий GitHub
+     * @param code код устанавливаемого приложения
+     * @param title название приложения
+     * @param releaseToken токен подтверждённого релиза; null для последнего релиза
+     * @return JSON с результатом установки и версией либо ошибкой NO_PUBLISHED_RELEASE
+     * @throws IllegalArgumentException параметры, архив или токен релиза некорректны
+     * @throws IOException не удалось получить релиз или скачать архив
+     */
     static String installEmbeddedApplication(String repository, String code, String title, String releaseToken = null) {
         String path = repositoryPath(repository)
         def release = releaseToken == null ? latestRelease(path) : confirmedRelease(path, releaseToken)
@@ -152,10 +434,22 @@ class MarketplaceController {
         return JsonOutput.toJson(result)
     }
 
+    /**
+     * Возвращает версию текущей инсталляции Naumen.
+     *
+     * @return версия инсталляции в виде JSON-строки
+     */
     static String getInstallationVersion() {
         JsonOutput.toJson(Version.getVersion())
     }
 
+    /**
+     * Проверяет наличие темы в метахранилище.
+     * При ошибке обращения к метахранилищу возвращает false.
+     *
+     * @param themeCode код темы
+     * @return true при успешном чтении темы; false при ошибке
+     */
     static Boolean checkTheme(String themeCode) {
       SpringContext context = SpringContext.getInstance()
       MetaStorageService storage = context.getBean(MetaStorageService.class)
@@ -169,9 +463,19 @@ class MarketplaceController {
     }
 
     /**
-     * Устанавливает или обновляет клиентское ВП из ZIP в обычном Base64 (без data:).
-     * Использует внутренние сервисы платформы, как SmpSyncUtils.uploadEa.
-     * Ошибки передаются вызывающему коду; успех возвращается после обоих действий.
+     * Создаёт или обновляет клиентское встроенное приложение из ZIP в обычном Base64.
+     * Загружает файл, сохраняет приложение и переключает его состояние через сервисы платформы.
+     * При обновлении сохраняет исходный регистр кода существующего приложения.
+     * Ошибки сервисов передаются вызывающему коду; откат выполненных действий не производится.
+     *
+     * @param archiveBase64 ZIP-архив в Base64 без префикса data:
+     * @param fileName имя ZIP-файла без пути
+     * @param code код приложения
+     * @param title отображаемое название на русском и английском языках
+     * @param minHeight положительная минимальная высота приложения; по умолчанию 1000
+     * @param turnOff true для выключенного приложения; по умолчанию false
+     * @return результат с полями code, fileUuid, on и created
+     * @throws IllegalArgumentException параметры или ZIP некорректны либо существующее приложение не является клиентским
      */
     private static Map uploadEmbeddedApplication(String archiveBase64, String fileName, String code,
                                   String title, Integer minHeight = 1000, Boolean turnOff = false) {

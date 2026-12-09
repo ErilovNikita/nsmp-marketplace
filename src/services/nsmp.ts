@@ -1,4 +1,10 @@
 import type { IJsApi } from '@minitwiks/js-api'
+import type { ItemType } from '../components/Item/types.ts'
+
+export interface UserRepository {
+  url: string
+  type: ItemType
+}
 
 const CONTROLLER_MODULE_CODE = 'marketplace'
 
@@ -45,6 +51,31 @@ class NsmpTransport {
     } catch (error: unknown) {
       throw normalizeError(error)
     }
+  }
+}
+
+class NsmpRepositories {
+  constructor(private readonly transport: NsmpTransport) {}
+
+  private decode(response: unknown): UserRepository[] {
+    let result = Array.isArray(response) ? response[0] : response
+    if (typeof result === 'string') result = JSON.parse(result)
+    if (typeof result !== 'object' || result === null || !('repositories' in result)
+      || !Array.isArray(result.repositories)
+      || !result.repositories.every((row: unknown) => typeof row === 'object' && row !== null
+        && 'url' in row && typeof row.url === 'string' && 'type' in row
+        && typeof row.type === 'string')) {
+      throw new Error('Некорректный ответ получения пользовательских репозиториев')
+    }
+    return (result.repositories as UserRepository[]).map(row => ({ url: row.url, type: row.type }))
+  }
+
+  async list(): Promise<UserRepository[]> {
+    return this.decode(await this.transport.call('getUserRepositories'))
+  }
+
+  async save(repositories: UserRepository[]): Promise<UserRepository[]> {
+    return this.decode(await this.transport.call('saveUserRepositories', JSON.stringify(repositories)))
   }
 }
 
@@ -150,6 +181,7 @@ class NsmpVersions {
 
 /** Коннектор с отдельными сервисами для каждой области NSMP. */
 export class NsmpConnector {
+  readonly repositories: NsmpRepositories
   readonly modules: NsmpModules
   readonly themes: NsmpThemes
   readonly applications: NsmpApplications
@@ -159,6 +191,7 @@ export class NsmpConnector {
   // API разрешается при обращении, после инициализации окружения приложения.
   constructor(getApi: ApiProvider = () => jsApi) {
     const transport = new NsmpTransport(getApi)
+    this.repositories = new NsmpRepositories(transport)
     this.modules = new NsmpModules(transport)
     this.themes = new NsmpThemes(transport)
     this.applications = new NsmpApplications(transport)

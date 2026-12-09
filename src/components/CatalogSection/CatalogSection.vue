@@ -3,6 +3,7 @@ import { Button, Table } from '@minitwiks/nsmp-vue-components'
 import { Select, Spin } from 'ant-design-vue'
 import { UnmassIcon } from 'nsmp-icons/vue'
 import ItemDetails from '../Item/ItemDetails.vue'
+import UserRepositories from '../UserRepositories/UserRepositories.vue'
 import { ItemType, iconsByType } from '../Item/types'
 import { ItemComponent } from '../Item'
 import { useCatalogSectionContext } from './context'
@@ -52,6 +53,7 @@ defineEmits<CatalogSectionEmits>()
         :aria-pressed="tableView"
         @click="tableView = !tableView"
       >Вид отображения</Button>
+      <UserRepositories />
     </div>
     <p v-if="!available">{{ unavailableMessage }}</p>
     <div v-else-if="loading" class="loading" role="status" aria-label="Загрузка">
