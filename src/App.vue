@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
-import { ItemComponent, type ItemProps } from "./components/Item"
+import type { ItemProps } from "./components/Item"
+import CatalogSection from "./components/CatalogSection.vue"
 import { ItemType } from "./components/Item/types"
 import { loadCatalog } from "./services/catalog"
 import { nsmp } from "./services/nsmp"
@@ -75,65 +76,34 @@ onMounted(async () => {
   <ConfigProvider>
     <Tabs :items="Object.values(tabs)">
       <template #solutions>
-        <div class="section">
-          <p v-if="loading" role="status">Загрузка каталога…</p>
-          <div v-else-if="error" role="alert">
-            <p>{{ error }}</p>
-            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
-          </div>
-          <p v-else-if="!solutions.length">В каталоге пока нет решений.</p>
-          <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in solutions" :key="item.item.id">
-              <ItemComponent v-bind="item" />
-            </a-col>
-          </a-row>
-        </div>
+        <CatalogSection
+          :items="solutions"
+          :loading="loading"
+          :error="error"
+          empty-message="В каталоге пока нет решений."
+          @retry="refreshCatalog"
+        />
       </template>
       <template #installed>
-        <div class="section">
-          <p v-if="!canDetectInstalled">Список установленных модулей доступен при запуске приложения внутри NSMP вне режима разработки.</p>
-          <p v-else-if="loading" role="status">Загрузка установленных модулей…</p>
-          <div v-else-if="error" role="alert">
-            <p>{{ error }}</p>
-            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
-          </div>
-          <p v-else-if="!installed.length">Установленные модули из каталога не найдены.</p>
-          <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in installed" :key="item.item.id">
-              <ItemComponent v-bind="item" />
-            </a-col>
-          </a-row>
-        </div>
+        <CatalogSection
+          :items="installed"
+          :loading="loading"
+          :error="error"
+          :available="canDetectInstalled"
+          unavailable-message="Список установленных модулей доступен при запуске приложения внутри NSMP вне режима разработки."
+          empty-message="Установленные модули из каталога не найдены."
+          @retry="refreshCatalog"
+        />
       </template>
       <template #devtools>
-        <div class="section">
-          <p v-if="loading" role="status">Загрузка каталога…</p>
-          <div v-else-if="error" role="alert">
-            <p>{{ error }}</p>
-            <button type="button" @click="refreshCatalog">Повторить загрузку</button>
-          </div>
-          <p v-else-if="!devtools.length">В каталоге пока нет пакетов для разработчиков.</p>
-          <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in devtools" :key="item.item.id">
-              <ItemComponent v-bind="item" />
-            </a-col>
-          </a-row>
-        </div>
+        <CatalogSection
+          :items="devtools"
+          :loading="loading"
+          :error="error"
+          empty-message="В каталоге пока нет пакетов для разработчиков."
+          @retry="refreshCatalog"
+        />
       </template>
     </Tabs>
   </ConfigProvider>
 </template>
-
-<style scoped>
-  .item-col {
-    display: flex;
-  }
-
-  .item-col > * {
-    width: 100%;
-  }
-
-  div.section {
-    padding: 15px;
-  }
-</style>
