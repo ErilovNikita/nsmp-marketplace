@@ -6,6 +6,8 @@ const types = {
   application: ItemType.Application,
   module: ItemType.Module,
   script: ItemType.ScriptCustomization,
+  customization: ItemType.ScriptCustomization,
+  development: ItemType.Development,
   theme: ItemType.Theme,
 }
 

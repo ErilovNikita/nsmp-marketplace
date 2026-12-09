@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseDocument } from 'yaml'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
-const types = ['application', 'module', 'script', 'theme']
+const types = ['module', 'application', 'theme', 'customization', 'development']
 const tags = ['integration', 'analytics', 'automation', 'security', 'infrastructure', 'interface']
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isText = value => typeof value === 'string' && value.trim().length > 0
@@ -20,7 +20,7 @@ function validate(item) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) {
     throw new Error('id должен содержать строчные латинские буквы, цифры и разделяющие дефисы')
   }
-  if (!types.includes(item.type)) throw new Error(`неизвестный type: ${item.type}`)
+  if (![...types, 'script'].includes(item.type)) throw new Error(`неизвестный type: ${item.type}`)
   for (const field of ['summary', 'description', 'author', 'repository', 'license', 'version', 'category']) {
     if (item[field] !== undefined && !isText(item[field])) {
       throw new Error(`${field} должен быть непустой строкой`)
@@ -66,10 +66,18 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
       if (document.errors.length) throw new Error(document.errors.map(error => error.message).join('\n'))
       const item = document.toJS({ maxAliasCount: 100 })
       validate(item)
+      const folder = path.relative(directory, file).split(path.sep)[0]
+      if (!types.includes(folder)) {
+        throw new Error(`манифест должен находиться в папке одного из типов: ${types.join(', ')}`)
+      }
+      const itemType = item.type === 'script' ? 'customization' : item.type
+      if (itemType !== folder) {
+        throw new Error(`type: ${item.type} не соответствует папке ${folder}`)
+      }
       if (ids.has(item.id)) throw new Error(`повторяющийся id: ${item.id}`)
       ids.add(item.id)
       const { schemaVersion, ...data } = item
-      items.push(data)
+      items.push({ ...data, type: itemType })
     } catch (error) {
       throw new Error(`${path.relative(rootDir, file)}: ${error.message}`)
     }

@@ -22,7 +22,8 @@ export enum ItemType {
     Application = "Приложение",
     Module = "Модуль",
     ScriptCustomization = "Скрипт кастомизации",
-    Theme = "Тема"
+    Theme = "Тема",
+    Development = "Разработка"
 }
 
 export enum ItemTag {

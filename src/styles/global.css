@@ -31,3 +31,7 @@
 .ant-btn.library-button-icon-only {
     gap: 0;
 }
+.library-theme>.ant-layout>.ant-layout-content, .library-theme>.ant-layout>.ant-layout-content>.ant-layout>.ant-layout-content {
+    padding: 2px !important;
+    border: 2px solid var(--library-tabs-color-bg-container) !important;
+}
