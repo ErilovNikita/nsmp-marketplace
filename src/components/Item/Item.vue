@@ -12,60 +12,60 @@
 
     const props = defineProps<ItemProps>()
     const detailsOpen = ref(false)
-    const itemIcon = computed(() => iconsByType[props.type ?? ItemType.Development])
+    const itemIcon = computed(() => iconsByType[props.item.type ?? ItemType.Development])
 </script>
 
 <style scoped src="./Item.css"></style>
 
 <template>
-    <article class="item" :aria-label="props.name">
+    <article class="item" :aria-label="props.item.name">
         <div class="item__eyebrow">
-            <span v-if="props.type" class="item__type">{{ props.type }}</span>
-            <span v-if="props.license" class="item__license" :title="`Лицензия: ${props.license}`">
-                <span class="item__sr-only">Лицензия: </span>{{ props.license }}
+            <span v-if="props.item.type" class="item__type">{{ props.item.type }}</span>
+            <span v-if="props.item.metadata.license" class="item__license" :title="`Лицензия: ${props.item.metadata.license}`">
+                <span class="item__sr-only">Лицензия: </span>{{ props.item.metadata.license }}
             </span>
         </div>
         <div class="item__header">
-            <div class="item__icon" :class="{ 'item__icon--logo': props.logo }" aria-hidden="true">
-                <img v-if="props.logo" class="item__logo" :src="props.logo" alt="" />
+            <div class="item__icon" :class="{ 'item__icon--logo': props.item.metadata.logo }" aria-hidden="true">
+                <img v-if="props.item.metadata.logo" class="item__logo" :src="props.item.metadata.logo" alt="" />
                 <component v-else :is="itemIcon" />
             </div>
             <div class="item__labels">
-                <h3 class="item__name">{{ props.name }}</h3>
-                <div v-if="props.author" class="item__author" :title="`Автор: ${props.author}`">
+                <h3 class="item__name">{{ props.item.name }}</h3>
+                <div v-if="props.item.metadata.author" class="item__author" :title="`Автор: ${props.item.metadata.author}`">
                     <ChangeRespIcon aria-hidden="true" />
-                    <span><span class="item__sr-only">Автор: </span>{{ props.author }}</span>
+                    <span><span class="item__sr-only">Автор: </span>{{ props.item.metadata.author }}</span>
                 </div>
             </div>
         </div>
-        <div v-if="props.tags?.length" class="item__tags" aria-label="Категории">
-            <span v-for="tag in props.tags" :key="tag" class="item__tag">{{ tag }}</span>
+        <div v-if="props.item.metadata.tags?.length" class="item__tags" aria-label="Категории">
+            <span v-for="tag in props.item.metadata.tags" :key="tag" class="item__tag">{{ tag }}</span>
         </div>
-        <p v-if="props.summary" class="item__summary">{{ props.summary }}</p>
+        <p v-if="props.item.metadata.summary" class="item__summary">{{ props.item.metadata.summary }}</p>
         <div class="item__footer" :class="{
-            'item__footer--installed': props.installed && !props.update,
-            'item__footer--update': props.update,
+            'item__footer--installed': props.state.installed && !props.state.updateAvailable,
+            'item__footer--update': props.state.updateAvailable,
         }">
             <div class="item__meta">
-                <span v-if="props.version" class="item__version">
+                <span v-if="props.item.metadata.version" class="item__version">
                     <span class="item__version-label">Версия</span>
-                    <span class="item__version-value">{{ props.version }}</span>
+                    <span class="item__version-value">{{ props.item.metadata.version }}</span>
                 </span>
-                <span v-if="props.type !== ItemType.Development" class="item__status" :class="props.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
+                <span v-if="props.item.type !== ItemType.Development" class="item__status" :class="props.state.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
                     <span class="item__status-dot" aria-hidden="true"></span>
-                    <span>{{ props.supported ? 'Совместимо' : 'Поддержка не подтверждена' }}</span>
+                    <span>{{ props.state.supported ? 'Совместимо' : 'Поддержка не подтверждена' }}</span>
                 </span>
-                <span v-if="props.update" class="item__status item__status--update">
+                <span v-if="props.state.updateAvailable" class="item__status item__status--update">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Доступно обновление</span>
                 </span>
-                <span v-else-if="props.installed" class="item__status item__status--installed">
+                <span v-else-if="props.state.installed" class="item__status item__status--installed">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Установлено</span>
                 </span>
             </div>
             <Button type="primary" class="item__button" size="small" :icon="HintIcon" @click="detailsOpen = true">Подробнее</Button>
         </div>
         <Teleport to=".library-theme">
-            <ItemDetails v-model:open="detailsOpen" :item="props" />
+            <ItemDetails v-model:open="detailsOpen" v-bind="props" />
         </Teleport>
     </article>
 </template>

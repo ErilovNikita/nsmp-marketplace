@@ -1,28 +1,53 @@
 import type { Component } from 'vue';
 import { LockIcon, CodeIcon, CopyTemplateIcon, EditIcon, PrivacyIcon } from 'nsmp-icons/vue';
 
-export interface ItemProps {
-    name: string;
-    logo?: string;
+export interface Item {
     id: string;
+    name: string;
+    type?: ItemType;
+    modules?: string[];
+    metadata: ItemMetadata;
+    compatibility: ItemCompatibility;
+    installation: ItemInstallation;
+}
+
+export interface ItemMetadata {
+    logo?: string;
     summary?: string;
     description?: string;
-    modules?: string[];
     author?: string;
-    repository?: string;
-    docs?: string;
     license?: string;
     version?: string;
-    supportedVersions?: string[];
-    supported: boolean;
-    type?: ItemType;
     tags?: ItemTag[];
     features?: string[];
-    url?: string;
-    installType?: ItemInstallType;
-    installManual?: string;
-    installed?: boolean;
-    update?: boolean;
+    links?: ItemLinks;
+}
+
+export interface ItemLinks {
+    repository?: string;
+    docs?: string;
+    website?: string;
+}
+
+export interface ItemCompatibility {
+    supportedVersions?: string[];
+}
+
+export interface ItemInstallation {
+    type?: ItemInstallType;
+    manual?: string;
+}
+
+/** Состояние пакета в текущей инсталляции. */
+export interface ItemState {
+    supported: boolean;
+    installed: boolean;
+    updateAvailable: boolean;
+}
+
+export interface ItemProps {
+    item: Item;
+    state: ItemState;
 }
 
 export enum ItemType {

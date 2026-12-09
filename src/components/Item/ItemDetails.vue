@@ -6,24 +6,24 @@ import ItemMarkdown from './ItemMarkdown.vue'
 import type { ItemProps } from './types'
 import { ItemType, iconsByType } from './types'
 
-const props = defineProps<{ item: ItemProps }>()
+const props = defineProps<ItemProps>()
 const open = defineModel<boolean>('open', { required: true })
 
 const metadata = computed(() => {
-    const item = props.item
+    const { item, state } = props
     return {
         id: item.id,
         type: item.type,
-        author: item.author,
-        version: item.version,
-        license: item.license,
-        supportedVersions: item.supportedVersions?.join(', '),
+        author: item.metadata.author,
+        version: item.metadata.version,
+        license: item.metadata.license,
+        supportedVersions: item.compatibility.supportedVersions?.join(', '),
         compatibility: item.type === ItemType.Development
             ? undefined
-            : item.supported ? 'Совместимо' : 'Поддержка не подтверждена',
-        status: item.update ? 'Доступно обновление' : item.installed ? 'Установлено' : undefined,
-        tags: item.tags?.join(', '),
-        installType: item.type === ItemType.Development ? undefined : item.installType,
+            : state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
+        status: state.updateAvailable ? 'Доступно обновление' : state.installed ? 'Установлено' : undefined,
+        tags: item.metadata.tags?.join(', '),
+        installType: item.type === ItemType.Development ? undefined : item.installation.type,
     }
 })
 const itemIcon = computed(() => iconsByType[props.item.type ?? ItemType.Development])
@@ -52,24 +52,24 @@ function externalUrl(value?: string) {
         return undefined
     }
 }
-const repositoryUrl = computed(() => externalUrl(props.item.repository))
-const docsUrl = computed(() => externalUrl(props.item.docs))
-const packageUrl = computed(() => externalUrl(props.item.url))
+const repositoryUrl = computed(() => externalUrl(props.item.metadata.links?.repository))
+const docsUrl = computed(() => externalUrl(props.item.metadata.links?.docs))
+const packageUrl = computed(() => externalUrl(props.item.metadata.links?.website))
 </script>
 
 <template>
     <Modal v-model:open="open" title="О пакете" :width="760" :get-container="false" @cancel="open = false">
         <div class="item-details">
             <header class="item-details__header">
-                <div class="item-details__logo" :class="{ 'item-details__logo--image': item.logo }" aria-hidden="true">
-                    <img v-if="item.logo" :src="item.logo" alt="" />
+                <div class="item-details__logo" :class="{ 'item-details__logo--image': item.metadata.logo }" aria-hidden="true">
+                    <img v-if="item.metadata.logo" :src="item.metadata.logo" alt="" />
                     <component v-else :is="itemIcon" />
                 </div>
                 <div class="item-details__overview">
                     <p v-if="item.type" class="item-details__type">{{ item.type }}</p>
                     <h2 class="item-details__name">{{ item.name }}</h2>
-                    <div v-if="item.tags?.length" class="item-details__tags" aria-label="Категории">
-                        <span v-for="tag in item.tags" :key="tag" class="item-details__tag">{{ tag }}</span>
+                    <div v-if="item.metadata.tags?.length" class="item-details__tags" aria-label="Категории">
+                        <span v-for="tag in item.metadata.tags" :key="tag" class="item-details__tag">{{ tag }}</span>
                     </div>
                     <dl v-if="primaryFields.length" class="item-details__facts">
                         <div v-for="[label, key] in primaryFields" :key="key" class="item-details__fact">
@@ -77,12 +77,12 @@ const packageUrl = computed(() => externalUrl(props.item.url))
                             <dd>
                                 <code v-if="key === 'id'" class="item-details__code">{{ item.id }}</code>
                                 <div v-else-if="key === 'supportedVersions'" class="item-details__versions">
-                                    <span v-for="version in item.supportedVersions" :key="version" class="item-details__tag">{{ version }}</span>
+                                    <span v-for="version in item.compatibility.supportedVersions" :key="version" class="item-details__tag">{{ version }}</span>
                                 </div>
                                 <span v-else-if="key === 'compatibility' || key === 'status'" class="item-details__status" :class="{
-                                    'item-details__status--success': key === 'compatibility' ? item.supported : !item.update && item.installed,
-                                    'item-details__status--unconfirmed': key === 'compatibility' && !item.supported,
-                                    'item-details__status--update': key === 'status' && item.update,
+                                    'item-details__status--success': key === 'compatibility' ? state.supported : !state.updateAvailable && state.installed,
+                                    'item-details__status--unconfirmed': key === 'compatibility' && !state.supported,
+                                    'item-details__status--update': key === 'status' && state.updateAvailable,
                                 }">
                                     <span class="item-details__status-dot" aria-hidden="true"></span>
                                     {{ metadata[key] }}
@@ -95,17 +95,17 @@ const packageUrl = computed(() => externalUrl(props.item.url))
             </header>
             <section class="item-details__section" aria-label="Описание">
                 <h3 class="item-details__heading">Описание</h3>
-                <ItemMarkdown :source="item.description || item.summary || 'Описание пакета пока не добавлено.'" />
+                <ItemMarkdown :source="item.metadata.description || item.metadata.summary || 'Описание пакета пока не добавлено.'" />
             </section>
-            <section v-if="item.features?.length" class="item-details__section" aria-label="Возможности">
+            <section v-if="item.metadata.features?.length" class="item-details__section" aria-label="Возможности">
                 <h3 class="item-details__heading">Возможности</h3>
                 <ul class="item-details__features">
-                    <li v-for="(feature, index) in item.features" :key="index"><ItemMarkdown :source="feature" /></li>
+                    <li v-for="(feature, index) in item.metadata.features" :key="index"><ItemMarkdown :source="feature" /></li>
                 </ul>
             </section>
-            <section v-if="item.installManual" class="item-details__section" aria-label="Установка">
+            <section v-if="item.installation.manual" class="item-details__section" aria-label="Установка">
                 <h3 class="item-details__heading">Установка</h3>
-                <ItemMarkdown :source="item.installManual" />
+                <ItemMarkdown :source="item.installation.manual" />
             </section>
             <nav v-if="repositoryUrl || docsUrl || packageUrl" class="item-details__links" aria-label="Ссылки пакета">
                 <a v-if="repositoryUrl" :href="repositoryUrl" target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />Репозиторий</a>

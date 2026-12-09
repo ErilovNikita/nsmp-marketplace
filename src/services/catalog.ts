@@ -83,27 +83,40 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
     }
 
     return {
-      id: item.id,
-      name: item.name,
-      logo: item.logo,
-      modules: item.modules,
-      installed,
-      summary: item.summary,
-      description: item.description,
-      author: item.author,
-      repository: item.repository,
-      docs: item.docs,
-      license: item.license,
-      version: item.version,
-      supportedVersions: item.supportedVersions ?? [],
-      supported: installationVersion === undefined
-        ? false
-        : nsmp.versions.isSupported(installationVersion, item.supportedVersions),
-      features: item.features,
-      type: types[item.type],
-      tags: item.tags?.map(tag => tags[tag]),
-      installType: item.installation ? installationModes[item.installation.mode] : undefined,
-      installManual: item.installation?.instructions,
+      item: {
+        id: item.id,
+        name: item.name,
+        type: types[item.type],
+        modules: item.modules,
+        metadata: {
+          logo: item.logo,
+          summary: item.summary,
+          description: item.description,
+          author: item.author,
+          license: item.license,
+          version: item.version,
+          tags: item.tags?.map(tag => tags[tag]),
+          features: item.features,
+          links: {
+            repository: item.repository,
+            docs: item.docs,
+          },
+        },
+        compatibility: {
+          supportedVersions: item.supportedVersions ?? [],
+        },
+        installation: {
+          type: item.installation ? installationModes[item.installation.mode] : undefined,
+          manual: item.installation?.instructions,
+        },
+      },
+      state: {
+        installed,
+        supported: installationVersion === undefined
+          ? false
+          : nsmp.versions.isSupported(installationVersion, item.supportedVersions),
+        updateAvailable: false,
+      },
     }
   }))
 }

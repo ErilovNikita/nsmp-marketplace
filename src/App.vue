@@ -32,7 +32,7 @@ const tabs = ref<Record<string, TabItem>>({
 const all = ref<ItemProps[]>([])
 const loading = ref(true)
 const error = ref('')
-const installed = computed(() => all.value.filter(item => item.installed))
+const installed = computed(() => all.value.filter(item => item.state.installed))
 
 async function refreshCatalog() {
   loading.value = true
@@ -79,7 +79,7 @@ onMounted(async () => {
           </div>
           <p v-else-if="!all.length">В каталоге пока нет объектов.</p>
           <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in all" :key="item.id">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in all" :key="item.item.id">
               <ItemComponent v-bind="item" />
             </a-col>
           </a-row>
@@ -95,7 +95,7 @@ onMounted(async () => {
           </div>
           <p v-else-if="!installed.length">Установленные модули из каталога не найдены.</p>
           <a-row v-else class="item-list" :gutter="[16,16]">
-            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in installed" :key="item.id">
+            <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in installed" :key="item.item.id">
               <ItemComponent v-bind="item" />
             </a-col>
           </a-row>
