@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Button, Modal } from '@minitwiks/nsmp-vue-components'
 import { LinkIcon } from 'nsmp-icons/vue'
 import ItemMarkdown from './ItemMarkdown.vue'
 import type { ItemProps } from './types'
 import { ItemType, iconsByType } from './types'
+import { nsmp } from '../../services/nsmp'
+import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 
 const props = defineProps<ItemProps>()
 const open = defineModel<boolean>('open', { required: true })
@@ -55,6 +57,35 @@ function externalUrl(value?: string) {
 const repositoryUrl = computed(() => externalUrl(props.item.metadata.links?.repository))
 const docsUrl = computed(() => externalUrl(props.item.metadata.links?.docs))
 const packageUrl = computed(() => externalUrl(props.item.metadata.links?.website))
+const installing = ref(false)
+const installError = ref('')
+const canInstall = computed(() => !import.meta.env.DEV && nsmp.installation.isEmbedded() && !!repositoryUrl.value)
+watch(() => props.item.id, () => { installError.value = '' })
+
+async function installApplication() {
+    if (installing.value || !canInstall.value || !repositoryUrl.value) return
+    installing.value = true
+    installError.value = ''
+    // Сохраняем ссылку на состояние: пользователь может открыть другую запись во время запроса.
+    const { item, state } = props
+    const wasInstalled = state.installed
+    try {
+        await nsmp.applications.install(repositoryUrl.value, item.id, item.name)
+        state.installed = true
+        state.updateAvailable = false
+        openNotification({
+            title: wasInstalled ? 'Приложение обновлено' : 'Приложение установлено',
+            description: item.name,
+            type: 'success',
+        })
+    } catch (cause) {
+        const message = cause instanceof Error ? cause.message : String(cause)
+        if (props.item.id === item.id) installError.value = message
+        openNotification({ title: 'Не удалось установить приложение', description: message, type: 'error' })
+    } finally {
+        installing.value = false
+    }
+}
 </script>
 
 <template>
@@ -112,8 +143,15 @@ const packageUrl = computed(() => externalUrl(props.item.metadata.links?.website
                 <a v-if="docsUrl" :href="docsUrl" target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />Документация</a>
                 <a v-if="packageUrl" :href="packageUrl" target="_blank" rel="noopener noreferrer">Страница пакета</a>
             </nav>
+            <p v-if="installError" role="alert">{{ installError }}</p>
+            <p v-if="item.type === ItemType.Application && !canInstall" role="status">
+                {{ !repositoryUrl ? 'Для установки требуется ссылка на репозиторий GitHub.' : 'Установка доступна при запуске внутри NSMP вне режима разработки.' }}
+            </p>
         </div>
         <template #footer>
+            <Button v-if="item.type === ItemType.Application" type="primary" :loading="installing" :disabled="!canInstall || installing" @click="installApplication">
+                {{ state.installed ? 'Обновить' : 'Установить' }}
+            </Button>
             <Button type="default" @click="open = false">Закрыть</Button>
         </template>
     </Modal>

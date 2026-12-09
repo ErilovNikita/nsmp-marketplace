@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import { ConfigProvider} from "@minitwiks/nsmp-vue-components"
 import type { TabItem } from "@minitwiks/nsmp-vue-components"
 import type { ItemProps } from "./components/Item"
@@ -39,6 +39,7 @@ const error = ref('')
 const solutions = computed(() => all.value.filter(item => item.item.type !== ItemType.Development))
 const devtools = computed(() => all.value.filter(item => item.item.type === ItemType.Development))
 const installed = computed(() => all.value.filter(item => item.state.installed))
+watch(() => installed.value.length, count => { tabs.value.installed!.badge = count })
 
 async function refreshCatalog() {
   loading.value = true

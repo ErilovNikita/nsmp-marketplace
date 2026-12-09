@@ -77,7 +77,9 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
 
     let installed = false
     if (!import.meta.env.DEV && buildIn) {
-      installed = item.type === 'theme'
+      installed = item.type === 'application'
+        ? await nsmp.applications.exists(item.id)
+        : item.type === 'theme'
         ? await nsmp.themes.exists(item.id)
         : item.modules?.length ? await nsmp.modules.exists(item.modules) : false
     }

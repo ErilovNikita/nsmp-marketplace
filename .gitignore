@@ -52,6 +52,8 @@ coverage/
 .nyc_output/
 jest-cache/
 jest-output/
+/catalog/application/apptest
+/catalog/application/apptest/*
 
 # Temp files
 *.temp

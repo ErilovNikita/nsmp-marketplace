@@ -45,6 +45,21 @@ class NsmpThemes {
   }
 }
 
+class NsmpApplications {
+  constructor(private readonly transport: NsmpTransport) {}
+
+  async exists(code: string): Promise<boolean> {
+    const response = await this.transport.call('checkEmbeddedApplication', code)
+    const result = Array.isArray(response) ? response[0] : response
+    if (typeof result !== 'boolean') throw new Error('Некорректный ответ проверки наличия встроенного приложения')
+    return result
+  }
+
+  async install(repository: string, code: string, title: string): Promise<void> {
+    await this.transport.call('installEmbeddedApplication', repository, code, title)
+  }
+}
+
 class NsmpInstallation {
   constructor(
     private readonly transport: NsmpTransport,
@@ -90,6 +105,7 @@ class NsmpVersions {
 export class NsmpConnector {
   readonly modules: NsmpModules
   readonly themes: NsmpThemes
+  readonly applications: NsmpApplications
   readonly installation: NsmpInstallation
   readonly versions: NsmpVersions
 
@@ -98,6 +114,7 @@ export class NsmpConnector {
     const transport = new NsmpTransport(getApi)
     this.modules = new NsmpModules(transport)
     this.themes = new NsmpThemes(transport)
+    this.applications = new NsmpApplications(transport)
     this.installation = new NsmpInstallation(transport, getApi)
     this.versions = new NsmpVersions()
   }
