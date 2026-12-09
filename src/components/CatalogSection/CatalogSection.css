@@ -7,6 +7,32 @@
   outline-offset: -2px;
 }
 
+:deep(.ant-table-thead > tr > th::before),
+:deep(.ant-table-thead > tr > th.ant-table-column-has-sorters:hover::before),
+:deep(.ant-table-thead > tr > th.ant-table-column-sort::before) {
+  background-color: var(--library-code-color-border, #f0f0f0) !important;
+  transition: none;
+}
+
+:deep(.ant-table-column-sorter) {
+  order: -1;
+  margin-inline-start: 0;
+  margin-inline-end: 6px;
+}
+
+:deep(th:not(.ant-table-column-sort) .ant-table-column-sorter) {
+  display: none;
+}
+
+:deep(.ant-table-column-sorter-up),
+:deep(.ant-table-column-sorter-down) {
+  font-size: 10px;
+}
+
+:deep(.ant-table-column-sorter-up + .ant-table-column-sorter-down) {
+  margin-top: -0.5em;
+}
+
 .table-status {
   display: inline-flex;
   align-items: baseline;

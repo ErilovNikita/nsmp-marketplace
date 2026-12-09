@@ -47,6 +47,7 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     window.open(url.href, '_blank', 'noopener,noreferrer')
   }
 
+  const textCollator = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' })
   const columns = computed<TableColumn[]>(() => [
     { title: '', key: 'icon', width: 56, resizable: false },
     { title: 'Название', dataIndex: 'name', key: 'name' },
@@ -57,7 +58,18 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
       { title: 'Совместимость', dataIndex: 'compatibility', key: 'compatibility' },
       { title: 'Статус', dataIndex: 'status', key: 'status' },
     ] : []),
-  ])
+  ].map(column => {
+    const key = column.dataIndex
+    if (!key) return column
+    return {
+      ...column,
+      showSorterTooltip: false,
+      sorter: (left: TableRecord, right: TableRecord) => textCollator.compare(
+        String(left[key] ?? ''),
+        String(right[key] ?? ''),
+      ),
+    }
+  }))
   const rows = computed(() => filteredItems.value.map(entry => ({
     id: entry.item.id,
     name: entry.item.name,
