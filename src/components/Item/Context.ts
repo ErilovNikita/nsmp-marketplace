@@ -95,7 +95,9 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
             state.updateAvailable = false
             openNotification({
                 title: wasInstalled ? 'Приложение обновлено' : 'Приложение установлено',
-                description: item.name,
+                description: wasInstalled
+                    ? `Приложение «${item.name}» успешно обновлено${item.metadata.version ? ` до версии ${item.metadata.version}` : ''}.`
+                    : `Приложение «${item.name}»${item.metadata.version ? ` версии ${item.metadata.version}` : ''} успешно установлено.`,
                 type: 'success',
             })
         } catch (cause) {
