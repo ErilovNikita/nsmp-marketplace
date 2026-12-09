@@ -18,11 +18,11 @@ tags:
 
 features:
   - Именованный импорт SVG-иконок
-  - Компоненты Vue 3 через nsmp-icons/vue
+  - Компоненты Vue 3 через `nsmp-icons/vue`
   - Настройка цвета и размеров иконок
 
 installation:
   mode: manual
   instructions: |-
-    В проекте приложения выполните npm install nsmp-icons.
-    Импортируйте SVG из nsmp-icons или Vue-компоненты из nsmp-icons/vue.
+    В проекте приложения выполните `npm install nsmp-icons`.
+    Импортируйте SVG из `nsmp-icons` или Vue-компоненты из `nsmp-icons/vue`.

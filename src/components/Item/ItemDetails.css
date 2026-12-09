@@ -1,0 +1,212 @@
+.item-details {
+    --details-border: var(--library-code-color-border, #d9d9d9);
+    --details-secondary: var(--library-code-color-text-secondary, #777);
+    --details-accent: var(--library-code-color-link, #085896);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--library-code-color-text, #333);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.item-details__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 8px 0 0;
+}
+
+.item-details__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 22%;
+    aspect-ratio: 1;
+    border: 1px solid var(--details-border);
+    border-radius: 3px;
+    background: var(--library-code-color-bg-header, #f4f4f4);
+    color: var(--details-accent);
+}
+
+.item-details__logo--image {
+    background: transparent;
+    border: none;
+}
+
+.item-details__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.item-details__logo :deep(svg) {
+    width: 72px;
+    height: 72px;
+    fill: currentColor;
+}
+
+.item-details__logo > span {
+    width: 72px !important;
+    height: 72px !important;
+    fill: currentColor;
+}
+
+.item-details__overview {
+    padding-left: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.item-details__type {
+    margin: 0 0 3px;
+    color: var(--details-secondary);
+    font-size: 11px;
+}
+
+.item-details__name {
+    margin: 0 0 12px;
+    color: var(--details-accent);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.item-details__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    margin: 0;
+}
+
+.item-details__fact {
+    min-width: 0;
+}
+
+.item-details__fact dt {
+    color: var(--details-secondary);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.item-details__fact dd {
+    margin: 1px 0 0;
+}
+
+.item-details__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.item-details__tag {
+    padding: 3px 6px;
+    border-radius: 2px;
+    background: var(--library-code-color-bg-header, #f4f4f4);
+    color: var(--details-secondary);
+    font-size: 11px;
+}
+
+.item-details__section,
+.item-details__links {
+    padding-top: 14px;
+    border-top: 1px solid var(--details-border);
+}
+
+.item-details__heading {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.item-details__features {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.item-details__features li + li {
+    margin-top: 4px;
+}
+
+
+.item-details__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.item-details__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--details-accent);
+}
+
+.item-details__links a :deep(svg) {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+@media (max-width: 540px) {
+    .item-details__header {
+        gap: 12px;
+    }
+
+    .item-details__logo {
+        flex-basis: 64px;
+    }
+
+    .item-details__logo :deep(svg) {
+        width: 40px;
+        height: 40px;
+    }
+
+    .item-details__facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.item-details__code {
+    display: inline-block;
+    max-width: 100%;
+    color: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+}
+
+.item-details__versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.item-details__status {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.item-details__status--success {
+    --details-status-color: #299568;
+}
+
+.item-details__status--unconfirmed {
+    --details-status-color: #999;
+}
+
+.item-details__status--update {
+    --details-status-color: #c28a28;
+}
+
+.item-details__status-dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: var(--details-status-color);
+}

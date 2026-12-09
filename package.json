@@ -16,11 +16,13 @@
     "@minitwiks/js-api": "^2.0.0",
     "@minitwiks/nsmp-vue-components": "^1.1.11",
     "ant-design-vue": "^4.2.6",
+    "markdown-it": "^15.0.3",
     "nsmp-icons": "latest",
     "vite-plugin-zip-pack": "^1.2.4",
     "vue": "^3.5.13"
   },
   "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.10.1",
     "@vitejs/plugin-vue": "^5.2.1",
     "typescript": "~5.6.2",

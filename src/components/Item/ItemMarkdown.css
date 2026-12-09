@@ -1,0 +1,90 @@
+.item-markdown {
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.item-markdown :deep(> :first-child) {
+    margin-top: 0;
+}
+
+.item-markdown :deep(> :last-child) {
+    margin-bottom: 0;
+}
+
+.item-markdown :deep(p),
+.item-markdown :deep(ul),
+.item-markdown :deep(ol),
+.item-markdown :deep(pre),
+.item-markdown :deep(blockquote),
+.item-markdown :deep(table) {
+    margin: 0 0 10px;
+}
+
+.item-markdown :deep(h1),
+.item-markdown :deep(h2),
+.item-markdown :deep(h3),
+.item-markdown :deep(h4),
+.item-markdown :deep(h5),
+.item-markdown :deep(h6) {
+    margin: 16px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.item-markdown :deep(a) {
+    color: var(--details-accent);
+    text-decoration: underline;
+}
+
+.item-markdown :deep(code) {
+    padding: 2px 5px;
+    border-radius: 2px;
+    background: var(--library-code-color-bg-header, #f4f4f4);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+}
+
+.item-markdown :deep(pre) {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 12px;
+    border: 1px solid var(--details-border);
+    border-radius: 3px;
+    background: var(--library-code-color-bg-header, #f4f4f4);
+    white-space: pre;
+}
+
+.item-markdown :deep(pre code) {
+    padding: 0;
+    background: transparent;
+}
+
+.item-markdown :deep(blockquote) {
+    padding-left: 12px;
+    border-left: 3px solid var(--details-border);
+    color: var(--details-secondary);
+}
+
+.item-markdown :deep(ul),
+.item-markdown :deep(ol) {
+    padding-left: 20px;
+}
+
+.item-markdown :deep(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.item-markdown :deep(th),
+.item-markdown :deep(td) {
+    padding: 6px 10px;
+    border: 1px solid var(--details-border);
+}
+
+.item-markdown :deep(img) {
+    max-width: 100%;
+    height: auto;
+}

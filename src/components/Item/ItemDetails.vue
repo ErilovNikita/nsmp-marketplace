@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Button, Modal } from '@minitwiks/nsmp-vue-components'
+import { LinkIcon } from 'nsmp-icons/vue'
+import ItemMarkdown from './ItemMarkdown.vue'
+import type { ItemProps } from './types'
+import { ItemType, iconsByType } from './types'
+
+const props = defineProps<{ item: ItemProps }>()
+const open = defineModel<boolean>('open', { required: true })
+
+const metadata = computed(() => {
+    const item = props.item
+    return {
+        id: item.id,
+        type: item.type,
+        author: item.author,
+        version: item.version,
+        license: item.license,
+        supportedVersions: item.supportedVersions?.join(', '),
+        compatibility: item.type === ItemType.Development
+            ? undefined
+            : item.supported ? 'Совместимо' : 'Поддержка не подтверждена',
+        status: item.update ? 'Доступно обновление' : item.installed ? 'Установлено' : undefined,
+        tags: item.tags?.join(', '),
+        installType: item.type === ItemType.Development ? undefined : item.installType,
+    }
+})
+const itemIcon = computed(() => iconsByType[props.item.type ?? ItemType.Development])
+const fields: [string, keyof typeof metadata.value][] = [
+    ['Идентификатор', 'id'],
+    ['Тип', 'type'],
+    ['Автор', 'author'],
+    ['Версия', 'version'],
+    ['Лицензия', 'license'],
+    ['Поддерживаемые версии NSMP', 'supportedVersions'],
+    ['Совместимость', 'compatibility'],
+    ['Состояние', 'status'],
+    ['Категории', 'tags'],
+    ['Способ установки', 'installType'],
+]
+const primaryKeys = new Set(['id', 'author', 'version', 'license', 'compatibility', 'status', 'supportedVersions', 'installType'])
+const visibleFields = computed(() => fields.filter(([, key]) => metadata.value[key]))
+const primaryFields = computed(() => visibleFields.value.filter(([, key]) => primaryKeys.has(key)))
+
+function externalUrl(value?: string) {
+    if (!value) return undefined
+    try {
+        const url = new URL(value)
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined
+    } catch {
+        return undefined
+    }
+}
+const repositoryUrl = computed(() => externalUrl(props.item.repository))
+const packageUrl = computed(() => externalUrl(props.item.url))
+</script>
+
+<template>
+    <Modal v-model:open="open" title="О пакете" :width="760" :get-container="false" @cancel="open = false">
+        <div class="item-details">
+            <header class="item-details__header">
+                <div class="item-details__logo" :class="{ 'item-details__logo--image': item.logo }" aria-hidden="true">
+                    <img v-if="item.logo" :src="item.logo" alt="" />
+                    <component v-else :is="itemIcon" />
+                </div>
+                <div class="item-details__overview">
+                    <p v-if="item.type" class="item-details__type">{{ item.type }}</p>
+                    <h2 class="item-details__name">{{ item.name }}</h2>
+                    <div v-if="item.tags?.length" class="item-details__tags" aria-label="Категории">
+                        <span v-for="tag in item.tags" :key="tag" class="item-details__tag">{{ tag }}</span>
+                    </div>
+                    <dl v-if="primaryFields.length" class="item-details__facts">
+                        <div v-for="[label, key] in primaryFields" :key="key" class="item-details__fact">
+                            <dt>{{ label }}</dt>
+                            <dd>
+                                <code v-if="key === 'id'" class="item-details__code">{{ item.id }}</code>
+                                <div v-else-if="key === 'supportedVersions'" class="item-details__versions">
+                                    <span v-for="version in item.supportedVersions" :key="version" class="item-details__tag">{{ version }}</span>
+                                </div>
+                                <span v-else-if="key === 'compatibility' || key === 'status'" class="item-details__status" :class="{
+                                    'item-details__status--success': key === 'compatibility' ? item.supported : !item.update && item.installed,
+                                    'item-details__status--unconfirmed': key === 'compatibility' && !item.supported,
+                                    'item-details__status--update': key === 'status' && item.update,
+                                }">
+                                    <span class="item-details__status-dot" aria-hidden="true"></span>
+                                    {{ metadata[key] }}
+                                </span>
+                                <template v-else>{{ metadata[key] }}</template>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </header>
+            <section class="item-details__section" aria-label="Описание">
+                <h3 class="item-details__heading">Описание</h3>
+                <ItemMarkdown :source="item.description || item.summary || 'Описание пакета пока не добавлено.'" />
+            </section>
+            <section v-if="item.features?.length" class="item-details__section" aria-label="Возможности">
+                <h3 class="item-details__heading">Возможности</h3>
+                <ul class="item-details__features">
+                    <li v-for="(feature, index) in item.features" :key="index"><ItemMarkdown :source="feature" /></li>
+                </ul>
+            </section>
+            <section v-if="item.installManual" class="item-details__section" aria-label="Установка">
+                <h3 class="item-details__heading">Установка</h3>
+                <ItemMarkdown :source="item.installManual" />
+            </section>
+            <nav v-if="repositoryUrl || packageUrl" class="item-details__links" aria-label="Ссылки пакета">
+                <a v-if="repositoryUrl" :href="repositoryUrl" target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />Репозиторий</a>
+                <a v-if="packageUrl" :href="packageUrl" target="_blank" rel="noopener noreferrer">Страница пакета</a>
+            </nav>
+        </div>
+        <template #footer>
+            <Button type="default" @click="open = false">Закрыть</Button>
+        </template>
+    </Modal>
+</template>
+
+<style scoped src="./ItemDetails.css"></style>

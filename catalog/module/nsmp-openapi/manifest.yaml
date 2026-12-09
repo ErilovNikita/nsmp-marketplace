@@ -27,10 +27,10 @@ tags:
   - integration
 
 features:
-  - Описание модулей и REST-методов через аннотации OpenApiDocs и OpenApiRoute
-  - Настройка документации через OpenApiModuleConfig и OpenApiRouteConfig
+  - Описание модулей и REST-методов через аннотации `OpenApiDocs` и `OpenApiRoute`
+  - Настройка документации через `OpenApiModuleConfig` и `OpenApiRouteConfig`
   - Формирование параметров, тела запроса и ответов из DTO-классов
-  - Сборка схем данных в components.schemas
+  - Сборка схем данных в `components.schemas`
   - Генерация OpenAPI-документа в формате JSON с форматированием
   - Предварительный просмотр документации в Swagger UI
 

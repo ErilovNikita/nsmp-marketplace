@@ -23,14 +23,14 @@ tags:
   - integration
 
 features:
-  - Обработка запросов через RequestProcessor
-  - Проверки пользователя и метаданных запроса через Preferences
+  - Обработка запросов через `RequestProcessor`
+  - Проверки пользователя и метаданных запроса через `Preferences`
   - Типизированное чтение параметров, заголовков и тела запроса
-  - Формирование ответов и HTTP-ошибок через WebApiUtilities и WebApiException
+  - Формирование ответов и HTTP-ошибок через `WebApiUtilities` и `WebApiException`
 
 installation:
   mode: manual
   instructions: |-
     Добавьте исходники библиотеки в модули вашей инсталляции NSMP.
-    Подключите классы библиотеки в Groovy-контроллере и настройте RequestProcessor.
+    Подключите классы библиотеки в Groovy-контроллере и настройте `RequestProcessor`.
     Примеры обработки запросов и настройки приведены в README репозитория.

@@ -6,7 +6,7 @@ name: "@nsmp/js-api"
 
 summary: Типизированный jsApi для встроенных приложений в разных интерфейсах NSMP.
 description: >-
-  Пакет предоставляет общий интерфейс jsApi для окружений smp4, uiFrame и ui. Содержит
+  Пакет предоставляет общий интерфейс `jsApi` для окружений `smp4`, `uiFrame` и `ui`. Содержит
   средства инициализации API, типы TypeScript, mock-функции и проксирование запросов для
   локальной разработки. Страница пакета: https://www.npmjs.com/package/@nsmp/js-api.
 
@@ -14,15 +14,15 @@ tags:
   - integration
 
 features:
-  - Единый интерфейс jsApi для smp4, uiFrame и ui
+  - Единый интерфейс `jsApi` для `smp4`, `uiFrame` и `ui`
   - Инициализация, получение и удаление экземпляра API
-  - React-хук useInitializeJsApi
+  - React-хук `useInitializeJsApi`
   - Mock-функции и локальное проксирование запросов
 
 installation:
   mode: manual
   instructions: |-
-    Выполните npm install @nsmp/js-api.
-    Настройте initializeJsApi для окружения приложения согласно README пакета.
-    Для React-приложений доступен useInitializeJsApi из @nsmp/js-api/react.
+    Выполните `npm install @nsmp/js-api`.
+    Настройте `initializeJsApi` для окружения приложения согласно README пакета.
+    Для React-приложений доступен `useInitializeJsApi` из `@nsmp/js-api/react`.
     Документация: https://www.npmjs.com/package/@nsmp/js-api.

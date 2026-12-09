@@ -6,8 +6,8 @@ name: "@minitwiks/js-api"
 
 summary: TypeScript-библиотека и mock-слой jsApi для разработки приложений NSMP.
 description: >-
-  Независимо поддерживаемая производная версия @nsmp/js-api. Предоставляет типизацию,
-  локальный mock и инициализацию настоящего jsApi внутри NSMP. Поддерживает настройку из
+  Независимо поддерживаемая производная версия `@nsmp/js-api`. Предоставляет типизацию,
+  локальный mock и инициализацию настоящего `jsApi` внутри NSMP. Поддерживает настройку из
   ENV, включая Vite. Версии 2.x содержат несовместимые изменения относительно 1.1.0.
 
 author: ErilovNikita
@@ -17,15 +17,15 @@ tags:
   - integration
 
 features:
-  - Типизация API и локальный mock jsApi
-  - Переопределение отдельных методов через PartialJsApi
-  - Создание InitVariable из ENV
-  - Подключение jsApi через window.parent.injectJsApi
+  - Типизация API и локальный mock `jsApi`
+  - Переопределение отдельных методов через `PartialJsApi`
+  - Создание `InitVariable` из ENV
+  - Подключение `jsApi` через `window.parent.injectJsApi`
 
 installation:
   mode: manual
   instructions: |-
-    Выполните npm install @minitwiks/js-api.
-    Инициализируйте API через initializeJsApi до запуска приложения.
-    Для Vite передайте настройки из createInitVariableFromEnv(import.meta.env).
+    Выполните `npm install @minitwiks/js-api`.
+    Инициализируйте API через `initializeJsApi` до запуска приложения.
+    Для Vite передайте настройки из `createInitVariableFromEnv(import.meta.env)`.
     При переходе с 1.1.0 на 2.x изучите migration notes в README.

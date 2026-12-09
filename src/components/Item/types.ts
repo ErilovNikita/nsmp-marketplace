@@ -1,3 +1,6 @@
+import type { Component } from 'vue';
+import { LockIcon, CodeIcon, CopyTemplateIcon, EditIcon, PrivacyIcon } from 'nsmp-icons/vue';
+
 export interface ItemProps {
     name: string;
     logo?: string;
@@ -28,6 +31,14 @@ export enum ItemType {
     Theme = "Тема",
     Development = "Разработка"
 }
+
+export const iconsByType = {
+    [ItemType.Application]: PrivacyIcon,
+    [ItemType.Module]: LockIcon,
+    [ItemType.ScriptCustomization]: EditIcon,
+    [ItemType.Theme]: CopyTemplateIcon,
+    [ItemType.Development]: CodeIcon,
+} as const satisfies Record<ItemType, Component>;
 
 export enum ItemTag {
     Integration = "Интеграция",

@@ -6,7 +6,7 @@ name: Create NSMP Embedded App
 
 summary: Интерактивный генератор приложений NSMP на Vue 3, TypeScript и Vite.
 description: >-
-  CLI создаёт проект встроенного приложения с локальным прокси, mock-слоем jsApi,
+  CLI создаёт проект встроенного приложения с локальным прокси, mock-слоем `jsApi`,
   сборкой ZIP и публикацией через ENV. Также подключает NSMP-пакеты и выбранные утилиты
   к существующему проекту Vue + Vite.
 
@@ -19,7 +19,7 @@ tags:
 
 features:
   - Шаблон Vue 3, TypeScript и Vite
-  - Проксирование запросов и mock jsApi
+  - Проксирование запросов и mock `jsApi`
   - Сборка ZIP и публикация приложения
   - Подключение пакетов и утилит к существующему проекту
 
@@ -27,5 +27,5 @@ installation:
   mode: manual
   instructions: |-
     Требуются Node.js 18+ и npm.
-    Запустите npm create nsmp-embedded-app@latest и следуйте подсказкам CLI.
-    В созданном проекте скопируйте example.env в .env.development и выполните npm run dev.
+    Запустите `npm create nsmp-embedded-app@latest` и следуйте подсказкам CLI.
+    В созданном проекте скопируйте `example.env` в `.env.development` и выполните `npm run dev`.

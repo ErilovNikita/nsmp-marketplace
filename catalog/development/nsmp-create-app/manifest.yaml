@@ -19,6 +19,6 @@ features:
 installation:
   mode: manual
   instructions: |-
-    Запустите npx @nsmp/create-app my-app и следуйте подсказкам CLI.
+    Запустите `npx @nsmp/create-app my-app` и следуйте подсказкам CLI.
     Дальнейшие команды разработки и сборки смотрите в README созданного проекта.
     Требования и документация: https://www.npmjs.com/package/@nsmp/create-app.

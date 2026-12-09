@@ -19,12 +19,12 @@ tags:
 
 features:
   - Компоненты Vue 3 на базе Ant Design Vue
-  - Подключение через плагин NsmpVueComponents
+  - Подключение через плагин `NsmpVueComponents`
   - Документация API и интерактивные примеры
 
 installation:
   mode: manual
   instructions: |-
-    Выполните npm install @minitwiks/nsmp-vue-components ant-design-vue.
-    Подключите Antd и NsmpVueComponents через app.use().
-    Импортируйте @minitwiks/nsmp-vue-components/style.css.
+    Выполните `npm install @minitwiks/nsmp-vue-components ant-design-vue`.
+    Подключите `Antd` и `NsmpVueComponents` через `app.use()`.
+    Импортируйте `@minitwiks/nsmp-vue-components/style.css`.
