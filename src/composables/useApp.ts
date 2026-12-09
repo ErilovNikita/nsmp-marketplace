@@ -5,13 +5,14 @@ import { openNotification, parseNsmpTheme } from '@minitwiks/nsmp-vue-components
 import type { ItemProps } from '../components/Item'
 import { ItemType } from '../components/Item/types'
 import { loadCatalog } from '../services/catalog'
-import { nsmp } from '../services/nsmp'
+import { nsmp, ApplicationParameters } from '../services/nsmp'
 import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from '../utils/theme'
 
 export function useApp() {
   const themeProperties = ref<NsmpThemeProperties>()
   const themeReady = ref(false)
   const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
+  const parameters = ref<ApplicationParameters>()
   const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
   const tabs = ref<Record<string, TabItem>>({
@@ -43,7 +44,7 @@ export function useApp() {
   const installed = computed(() => all.value.filter(item => item.state.installed))
   watch(() => installed.value.length, count => { tabs.value.installed!.badge = count })
 
-  async function refreshCatalog() {
+  const refreshCatalog = async () => {
     loading.value = true
     error.value = ''
     try {
@@ -60,6 +61,8 @@ export function useApp() {
 
   onMounted(async () => {
     void refreshCatalog()
+
+    parameters.value = await nsmp.applications.getParameters()
 
     try {
       const themeCode: string = await getCurrentUserTheme(jsApi.getCurrentUser().uuid)
@@ -90,6 +93,7 @@ export function useApp() {
   })
 
   return {
+    parameters,
     themeProperties,
     themeReady,
     canDetectInstalled,

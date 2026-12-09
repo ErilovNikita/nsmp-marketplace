@@ -16,6 +16,10 @@ export interface ApplicationRelease {
   notes: string
 }
 
+export interface ApplicationParameters {
+  githubToken?: string
+}
+
 function decodeErrorMessage(message: string): string {
   try {
     const decoded: unknown = JSON.parse(message)
@@ -127,6 +131,11 @@ class NsmpApplications {
     const version = typeof result === 'object' && result !== null && 'version' in result
       && typeof result.version === 'string' ? result.version.trim() : undefined
     return { version: version || undefined }
+  }
+
+  async getParameters(): Promise<ApplicationParameters> {
+    const data = await jsApi.contents.getParameters()
+    return data as ApplicationParameters
   }
 }
 

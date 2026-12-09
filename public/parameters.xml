@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<embeddedAppParameters>
+    <parameters>
+        <parameter seg-detach="true" seg-id="githubToken" seg-type="form-parameters">
+            <attrs-for-date-time-restriction-script />
+            <attrs-in-cof-script />
+            <code>githubToken</code>
+            <complexRelation>false</complexRelation>
+            <computable-on-form>false</computable-on-form>
+            <default-by-script>false</default-by-script>
+            <description>Необходим для корректной работы методов проверки обновлений пакетов</description>
+            <is-edit-on-complex-form-only>false</is-edit-on-complex-form-only>
+            <edit-presentaion>
+                <code>passwordEdit</code>
+            </edit-presentaion>
+            <editable>true</editable>
+            <is-filtered-by-script>false</is-filtered-by-script>
+            <hiddenAttrCaption>false</hiddenAttrCaption>
+            <is-hidden-when-no-possible-values>false</is-hidden-when-no-possible-values>
+            <hideArchived>false</hideArchived>
+            <required>false</required>
+            <title lang="ru">Токен Github</title>
+            <type>
+                <code>string</code>
+                <property code="permittedTypes">[]</property>
+                <property code="string">255</property>
+                <property code="inputMaskMode" />
+                <property code="inputMask" />
+            </type>
+            <view-presentaion>
+                <code>stringView</code>
+            </view-presentaion>
+        </parameter>
+    </parameters>
+</embeddedAppParameters>
