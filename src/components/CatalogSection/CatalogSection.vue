@@ -8,6 +8,11 @@ import { ItemType, iconsByType } from '../Item/types'
 import { ItemComponent } from '../Item'
 import { useCatalogSectionContext } from './context'
 import type { CatalogSectionProps, CatalogSectionEmits } from './types'
+import { ref } from 'vue'
+import { nsmp } from '../../services/nsmp.ts'
+
+const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
+const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
 const props = withDefaults(defineProps<CatalogSectionProps>(), {
   filterTypes: () => Object.values(ItemType),
@@ -53,7 +58,9 @@ defineEmits<CatalogSectionEmits>()
         :aria-pressed="tableView"
         @click="tableView = !tableView"
       >Вид отображения</Button>
-      <UserRepositories />
+      <UserRepositories 
+        v-if="canDetectInstalled"
+      />
     </div>
     <p v-if="!available">{{ unavailableMessage }}</p>
     <div v-else-if="loading" class="loading" role="status" aria-label="Загрузка">

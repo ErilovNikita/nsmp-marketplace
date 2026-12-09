@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Button, Modal } from '@minitwiks/nsmp-vue-components'
+import { Alert, Button, Modal } from '@minitwiks/nsmp-vue-components'
 import { Input, Select, Spin, Table } from 'ant-design-vue'
-import { LinkIcon } from 'nsmp-icons/vue'
+import { LinkIcon, RemoveIcon } from 'nsmp-icons/vue'
 import { ItemType } from '../Item/types'
 import { nsmp } from '../../services/nsmp'
 
@@ -14,6 +14,27 @@ interface Repository {
 
 let nextRowId = 0
 const open = ref(false)
+const content = ref<HTMLElement | null>(null)
+
+// Fixed modal overlays do not contribute to the document height measured by iframe-resizer.
+watch(content, (element, _, onCleanup) => {
+  const modal = element?.closest<HTMLElement>('.ant-modal')
+  const app = document.getElementById('app')
+  if (!modal || !app) return
+  const previousMinHeight = app.style.minHeight
+  const updateHeight = () => {
+    const top = Number.parseFloat(getComputedStyle(modal).top) || 0
+    app.style.minHeight = `${Math.ceil(top + modal.offsetHeight + 24)}px`
+  }
+  const observer = new ResizeObserver(updateHeight)
+  observer.observe(modal)
+  updateHeight()
+  onCleanup(() => {
+    observer.disconnect()
+    app.style.minHeight = previousMinHeight
+  })
+}, { flush: 'post' })
+
 const rows = ref<Repository[]>([])
 const error = ref('')
 const loading = ref(false)
@@ -98,7 +119,8 @@ async function save() {
   <Teleport v-if="open" to=".library-theme">
     <Modal v-model:open="open" title="Пользовательские репозитории" :width="900" :get-container="false"
       :closable="!loading && !saving" :mask-closable="!loading && !saving" :keyboard="!loading && !saving">
-      <div class="repositories">
+      <div ref="content" class="repositories">
+        <Alert v-if="error" :open="true" type="error" :message="error" role="alert" />
         <div v-if="loading" class="repositories__loading" role="status" aria-label="Загрузка репозиториев"
           aria-busy="true">
           <Spin size="large" />
@@ -114,12 +136,13 @@ async function save() {
                 :aria-label="`Тип репозитория ${index + 1}`" />
               <Button :disabled="loading || saving || !loaded" v-else-if="column.key === 'actions'" type="text"
                 :aria-label="`Удалить репозиторий ${index + 1}`"
-                @click="rows = rows.filter(row => row.id !== record.id)">Удалить</Button>
+                @click="rows = rows.filter(row => row.id !== record.id)">
+                <RemoveIcon />
+              </Button>
             </template>
           </Table>
           <Button size="small" :disabled="!loaded || loading || saving" @click="addRow">Добавить репозиторий</Button>
         </fieldset>
-        <p v-if="error" role="alert">{{ error }}</p>
       </div>
       <template #footer>
         <div class="repositories__actions">
@@ -139,7 +162,7 @@ async function save() {
   gap: 12px;
 }
 
-.repositories> :first-child {
+.repositories> * {
   width: 100%;
 }
 
@@ -173,8 +196,4 @@ async function save() {
   gap: 12px;
 }
 
-.repositories p {
-  margin: 0;
-  color: var(--library-code-color-error, #b42318);
-}
 </style>
