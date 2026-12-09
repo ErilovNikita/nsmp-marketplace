@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "manifest:issue": "node scripts/manifest-from-issue.js",
+    "predev": "npm run build:catalog",
     "dev": "vite --mode development",
     "build": "npm run build:catalog && npm run pack:modules && vue-tsc -b && vite build",
     "build:pages": "npm run build && node scripts/build-pages.js",

@@ -54,18 +54,21 @@ async function findManifests(directory) {
   return files.flat().sort()
 }
 
-async function readLogo(directory) {
-  for (const [filename, mimeType] of [['logo.png', 'image/png'], ['logo.svg', 'image/svg+xml']]) {
+async function readLogo(directory, id, assetsDirectory) {
+  for (const filename of ['logo.png', 'logo.svg']) {
     try {
-      const content = await fs.readFile(path.join(directory, filename))
-      return `data:${mimeType};base64,${content.toString('base64')}`
+      const source = path.join(directory, filename)
+      await fs.access(source)
+      const outputName = `${id}${path.extname(filename)}`
+      if (assetsDirectory) await fs.copyFile(source, path.join(assetsDirectory, outputName))
+      return `catalog-assets/${outputName}`
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
   }
 }
 
-export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
+export async function buildCatalog(directory = path.join(rootDir, 'catalog'), assetsDirectory) {
   const files = await findManifests(directory)
   if (!files.length) throw new Error(`В ${directory} не найдено манифестов`)
 
@@ -97,7 +100,7 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
       if (ids.has(item.id)) throw new Error(`повторяющийся id: ${item.id}`)
       ids.add(item.id)
       const { schemaVersion, logo: manifestLogo, ...data } = item
-      const logo = await readLogo(path.dirname(file))
+      const logo = await readLogo(path.dirname(file), item.id, assetsDirectory)
       items.push({ ...data, type: itemType, supportedVersions: data.supportedVersions ?? [], ...(logo ? { logo } : {}) })
     } catch (error) {
       throw new Error(`${path.relative(rootDir, file)}: ${error.message}`)
@@ -107,7 +110,10 @@ export async function buildCatalog(directory = path.join(rootDir, 'catalog')) {
 }
 
 async function main() {
-  const catalog = await buildCatalog()
+  const assetsDirectory = path.join(rootDir, 'public', 'catalog-assets')
+  await fs.rm(assetsDirectory, { recursive: true, force: true })
+  await fs.mkdir(assetsDirectory, { recursive: true })
+  const catalog = await buildCatalog(undefined, assetsDirectory)
   const output = path.join(rootDir, 'public', 'catalog.json')
   await fs.mkdir(path.dirname(output), { recursive: true })
   await fs.writeFile(output, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')

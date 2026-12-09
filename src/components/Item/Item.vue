@@ -29,7 +29,7 @@
         </div>
         <div class="item__header">
             <div class="item__icon" :class="{ 'item__icon--logo': props.item.metadata.logo }" aria-hidden="true">
-                <img v-if="props.item.metadata.logo" class="item__logo" :src="props.item.metadata.logo" alt="" />
+                <img v-if="props.item.metadata.logo" class="item__logo" :src="props.item.metadata.logo" loading="lazy" alt="" />
                 <component v-else :is="itemIcon" />
             </div>
             <div class="item__labels">

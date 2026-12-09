@@ -91,7 +91,7 @@ export async function loadCatalog(buildIn = false): Promise<ItemProps[]> {
         type: types[item.type],
         modules: item.modules,
         metadata: {
-          logo: item.logo,
+          logo: item.logo ? `${import.meta.env.BASE_URL}${item.logo}` : undefined,
           summary: item.summary,
           description: item.description,
           author: item.author,
