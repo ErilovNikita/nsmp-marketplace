@@ -9,9 +9,8 @@
   width: 100%;
 }
 
-.repositories__type {
-  width: 100%;
-  min-width: 190px;
+.repositories a {
+  overflow-wrap: anywhere;
 }
 
 .repositories__actions {

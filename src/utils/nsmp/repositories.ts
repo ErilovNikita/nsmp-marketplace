@@ -1,3 +1,5 @@
+import { parseDocument } from 'yaml'
+import { ItemType } from '../../components/Item/enums.ts'
 import type { NsmpTransport } from './transport.ts'
 import type { UserRepository } from './types.ts'
 
@@ -21,7 +23,35 @@ export class NsmpRepositories {
     return this.decode(await this.transport.call('getUserRepositories'))
   }
 
-  async save(repositories: UserRepository[]): Promise<UserRepository[]> {
-    return this.decode(await this.transport.call('saveUserRepositories', JSON.stringify(repositories)))
+  async manifestType(url: string, githubToken: string): Promise<ItemType> {
+    const token = githubToken.trim()
+    if (!token) throw new Error('Для получения manifest.yaml необходим токен GitHub')
+    try {
+      const response = await this.transport.call('getRepositoryManifest', url, token)
+      let result = Array.isArray(response) ? response[0] : response
+      if (typeof result === 'string') result = JSON.parse(result)
+      const document = parseDocument(result?.manifest)
+      if (document.errors.length) throw new Error('Некорректный YAML в manifest.yaml')
+      const types: Record<string, ItemType> = {
+        application: ItemType.Application, module: ItemType.Module,
+        customization: ItemType.ScriptCustomization, theme: ItemType.Theme,
+        development: ItemType.Development,
+      }
+      const type = document.get('type')
+      if (typeof type !== 'string' || !Object.hasOwn(types, type)) {
+        throw new Error('В manifest.yaml отсутствует поддерживаемый type')
+      }
+      return types[type]!
+    } catch (cause) {
+      throw new Error(`${url}: ${cause instanceof Error ? cause.message.split(token).join('[REDACTED]') : 'Не удалось прочитать manifest.yaml'}`)
+    }
+  }
+
+  async save(repositories: UserRepository[], githubToken: string): Promise<UserRepository[]> {
+    const verified: UserRepository[] = []
+    for (const repository of repositories) {
+      verified.push({ url: repository.url, type: await this.manifestType(repository.url, githubToken) })
+    }
+    return this.decode(await this.transport.call('saveUserRepositories', JSON.stringify(verified)))
   }
 }

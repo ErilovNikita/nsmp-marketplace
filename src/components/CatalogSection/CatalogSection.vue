@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<CatalogSectionProps>(), {
   showInstallationColumns: true,
   showUpdateStatus: false,
   showUserRepositories: false,
+  githubToken: '',
   available: true,
   unavailableMessage: '',
 })
@@ -75,7 +76,7 @@ defineEmits<CatalogSectionEmits>()
         Фильтрация
       </Button>
       
-      <UserRepositories v-if="canDetectInstalled && showUserRepositories"/>
+      <UserRepositories v-if="canDetectInstalled && showUserRepositories" :github-token="githubToken"/>
     </div>
 
     <FilterPanel v-model="activeFilter" v-model:open="filterOpen" :criteria="filterCriteria" />

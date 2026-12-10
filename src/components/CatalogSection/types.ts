@@ -11,6 +11,7 @@ export interface CatalogSectionProps {
   showInstallationColumns?: boolean
   showUpdateStatus?: boolean
   showUserRepositories?: boolean
+  githubToken?: string
   available?: boolean
   unavailableMessage?: string
 }

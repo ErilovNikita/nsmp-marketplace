@@ -4,7 +4,7 @@ import { nsmp } from '@/utils/nsmp'
 import type { Repository } from './types'
 import { prepareRepositories } from './validation'
 
-export function useUserRepositoriesContext() {
+export function useUserRepositoriesContext(getGithubToken: () => string | undefined) {
   let nextRowId = 0
   const open = ref(false)
 
@@ -25,7 +25,7 @@ export function useUserRepositoriesContext() {
       if (!stored.every(item => Object.values(ItemType).includes(item.type))) {
         throw new Error('Сервер вернул неизвестный тип репозитория')
       }
-      rows.value = stored.map(item => ({ id: String(++nextRowId), url: item.url, type: item.type }))
+      rows.value = stored.map(item => ({ id: String(++nextRowId), url: item.url, type: item.type, saved: true }))
       loaded.value = true
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Не удалось загрузить репозитории'
@@ -44,7 +44,7 @@ export function useUserRepositoriesContext() {
     try {
       const repositories = prepareRepositories(rows.value)
       saving.value = true
-      await nsmp.repositories.save(repositories)
+      await nsmp.repositories.save(repositories, getGithubToken() ?? '')
       open.value = false
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Не удалось сохранить репозитории'

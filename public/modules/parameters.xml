@@ -4,7 +4,7 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="2b662632ab97e483fdb8bfc77216f3793585ce80dd91db93c9338fb2f0ec1c9b"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="35f1d731b126d76f9329bf7b7abd59172208af7bc59d93c369f837e370f1330f"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import ru.naumen.core.server.SpringContext
@@ -111,6 +111,38 @@ JsonOutput.toJson([repositories: MarketplaceRepositories.get(api.keyValue)])
 String saveUserRepositories(String repositoriesJson) {
 List<UserRepositoryDto> repositories = UserRepositoryJson.read(repositoriesJson)
 JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repositories)])
+}
+String getRepositoryManifest(String repository, String githubToken) {
+JsonOutput.toJson([manifest: MarketplaceRepositoryManifest.read(repository, githubToken)])
+}
+class MarketplaceRepositoryManifest {
+static String read(String repository, String githubToken) {
+String token = githubToken?.trim()
+if (!token) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')
+String normalized = new UserRepositoryDto(repository, 'Модуль').url
+URI uri = new URI(normalized)
+String path = uri.path.substring(1)
+String endpoint = uri.host == 'github.com'
+? "https://api.github.com/repos/${path}/contents/manifest.yaml"
+: "${uri.scheme}://${uri.rawAuthority}/api/v4/projects/${java.net.URLEncoder.encode(path, 'UTF-8')}/repository/files/manifest.yaml/raw?ref=HEAD"
+def connection = new URL(endpoint).openConnection()
+connection.setConnectTimeout(15000)
+connection.setReadTimeout(30000)
+connection.setInstanceFollowRedirects(false)
+connection.setRequestProperty('Accept', 'application/vnd.github.raw+json')
+connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
+connection.setRequestProperty(uri.host == 'github.com' ? 'Authorization' : 'PRIVATE-TOKEN', uri.host == 'github.com' ? 'Bearer ' + token : token)
+try {
+int status = connection.responseCode
+if (status == 404) throw new IllegalArgumentException('В корне репозитория не найден manifest.yaml (или репозиторий недоступен)')
+if (status != 200) throw new IllegalStateException("Не удалось получить manifest.yaml: HTTP ${status}")
+return connection.inputStream.withCloseable { it.getText('UTF-8') }
+} catch (IOException ignored) {
+throw new IllegalStateException('Не удалось получить manifest.yaml: ошибка соединения с Git')
+} finally {
+connection.disconnect()
+}
+}
 }
 class UserRepositoryDto {
 final String url

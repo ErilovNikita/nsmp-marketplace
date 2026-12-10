@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Alert, Button, Modal } from '@minitwiks/nsmp-vue-components'
-import { Input, Select, Spin, Table } from 'ant-design-vue'
+import { Input, Spin, Table } from 'ant-design-vue'
 import { LinkIcon, PlusIcon, RemoveIcon } from 'nsmp-icons/vue'
 import { useUserRepositoriesContext } from './context'
 import { useModalHeight } from './useModalHeight'
-import { columns, typeOptions } from './table'
+import { columns } from './table'
 
-const { open, rows, error, loading, saving, loaded, addRow, save } = useUserRepositoriesContext()
+const props = defineProps<{ githubToken?: string }>()
+
+const { open, rows, error, loading, saving, loaded, addRow, save } = useUserRepositoriesContext(() => props.githubToken)
 const content = ref<HTMLElement | null>(null)
 useModalHeight(content)
 </script>
@@ -31,12 +33,11 @@ useModalHeight(content)
             :scroll="{ x: 660 }" :locale="{ emptyText: 'Репозитории пока не добавлены' }">
             
             <template #bodyCell="{ column, record, index }">
-              <Input :disabled="loading || saving || !loaded" v-if="column.key === 'url'" v-model:value="record.url"
+              <a v-if="column.key === 'url' && record.saved" :href="record.url" target="_blank" rel="noopener noreferrer">{{ record.url }}</a>
+              <Input :disabled="loading || saving || !loaded" v-else-if="column.key === 'url'" v-model:value="record.url"
                 placeholder="https://gitlab.example.com/group/project" :aria-label="`URL репозитория ${index + 1}`" />
               
-                <Select :disabled="loading || saving || !loaded" v-else-if="column.key === 'type'"
-                v-model:value="record.type" class="repositories__type" :options="typeOptions"
-                :aria-label="`Тип репозитория ${index + 1}`" />
+              <span v-else-if="column.key === 'type'">{{ record.saved ? record.type : 'Определится при сохранении' }}</span>
               
                 <Button :disabled="loading || saving || !loaded" v-else-if="column.key === 'actions'" type="text"
                 :aria-label="`Удалить репозиторий ${index + 1}`"

@@ -187,6 +187,43 @@ String saveUserRepositories(String repositoriesJson) {
     JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repositories)])
 }
 
+/** Читает корневой manifest.yaml из основной ветки GitHub или GitLab. */
+String getRepositoryManifest(String repository, String githubToken) {
+    JsonOutput.toJson([manifest: MarketplaceRepositoryManifest.read(repository, githubToken)])
+}
+
+class MarketplaceRepositoryManifest {
+    static String read(String repository, String githubToken) {
+        String token = githubToken?.trim()
+        if (!token) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')
+        // Повторно используем проверку URL, включая вложенные группы GitLab.
+        String normalized = new UserRepositoryDto(repository, 'Модуль').url
+        URI uri = new URI(normalized)
+        String path = uri.path.substring(1)
+        String endpoint = uri.host == 'github.com'
+            ? "https://api.github.com/repos/${path}/contents/manifest.yaml"
+            : "${uri.scheme}://${uri.rawAuthority}/api/v4/projects/${java.net.URLEncoder.encode(path, 'UTF-8')}/repository/files/manifest.yaml/raw?ref=HEAD"
+        def connection = new URL(endpoint).openConnection()
+        connection.setConnectTimeout(15000)
+        connection.setReadTimeout(30000)
+        connection.setInstanceFollowRedirects(false)
+        connection.setRequestProperty('Accept', 'application/vnd.github.raw+json')
+        connection.setRequestProperty('User-Agent', 'NSMP-Marketplace')
+        connection.setRequestProperty(uri.host == 'github.com' ? 'Authorization' : 'PRIVATE-TOKEN',
+            uri.host == 'github.com' ? 'Bearer ' + token : token)
+        try {
+            int status = connection.responseCode
+            if (status == 404) throw new IllegalArgumentException('В корне репозитория не найден manifest.yaml (или репозиторий недоступен)')
+            if (status != 200) throw new IllegalStateException("Не удалось получить manifest.yaml: HTTP ${status}")
+            return connection.inputStream.withCloseable { it.getText('UTF-8') }
+        } catch (IOException ignored) {
+            throw new IllegalStateException('Не удалось получить manifest.yaml: ошибка соединения с Git')
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
 /**
  * Неизменяемая модель пользовательского репозитория с проверенными URL и типом.
  * Поддерживает GitHub и GitLab на произвольных HTTP(S)-хостах, включая локальные инсталляции.
