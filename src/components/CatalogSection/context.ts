@@ -7,7 +7,7 @@ import { matchesFilter } from '../FilterPanel/match'
 import type { ItemProps } from '../Item'
 import type { CatalogSectionProps } from './types'
 import { createTableColumns, toTableRow } from './table'
-import { nsmp } from '../../services/nsmp'
+import { nsmp } from '../../utils/nsmp'
 
 export function useCatalogSectionContext(props: Readonly<Required<CatalogSectionProps>>) {
   // Режим отображения и фильтры.

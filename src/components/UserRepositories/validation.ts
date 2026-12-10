@@ -1,4 +1,4 @@
-import type { UserRepository } from '../../services/nsmp'
+import type { UserRepository } from '../../utils/nsmp'
 
 export function prepareRepositories(rows: UserRepository[]): UserRepository[] {
   const repositories: UserRepository[] = []

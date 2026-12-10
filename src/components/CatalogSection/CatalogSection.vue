@@ -10,7 +10,7 @@ import { ItemComponent } from '../Item'
 import { useCatalogSectionContext } from './context'
 import type { CatalogSectionProps, CatalogSectionEmits } from './types'
 import { ref } from 'vue'
-import { nsmp } from '../../services/nsmp.ts'
+import { nsmp } from '../../utils/nsmp'
 
 const filterOpen = ref(false)
 const buildIn = ref<boolean>(nsmp.installation.isEmbedded())

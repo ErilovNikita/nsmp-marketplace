@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { IJsApi } from '@minitwiks/js-api'
-import { NsmpConnector } from '../src/services/nsmp.ts'
+import { NsmpConnector } from '../src/utils/nsmp'
 
 test('reads stored application versions including applications without a saved version', async () => {
     const versions = { app: 'v1.2.3', legacy: null }

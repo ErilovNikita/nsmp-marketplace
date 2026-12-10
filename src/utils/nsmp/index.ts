@@ -1,13 +1,13 @@
-import type { ApiProvider } from './nsmp/types.ts'
-import { NsmpTransport } from './nsmp/transport.ts'
-import { NsmpRepositories } from './nsmp/repositories.ts'
-import { NsmpModules } from './nsmp/modules.ts'
-import { NsmpThemes } from './nsmp/themes.ts'
-import { NsmpApplications } from './nsmp/applications.ts'
-import { NsmpInstallation } from './nsmp/installation.ts'
-import { NsmpVersions } from './nsmp/versions.ts'
+import type { ApiProvider } from './types.ts'
+import { NsmpTransport } from './transport.ts'
+import { NsmpRepositories } from './repositories.ts'
+import { NsmpModules } from './modules.ts'
+import { NsmpThemes } from './themes.ts'
+import { NsmpApplications } from './applications.ts'
+import { NsmpInstallation } from './installation.ts'
+import { NsmpVersions } from './versions.ts'
 
-export type { UserRepository, ApplicationRelease, ApplicationParameters } from './nsmp/types.ts'
+export type { UserRepository, ApplicationRelease, ApplicationParameters } from './types.ts'
 
 /** Коннектор с отдельными сервисами для каждой области NSMP. */
 export class NsmpConnector {

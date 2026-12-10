@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getItemCompatibility } from '../src/components/Item/compatibility.ts'
 import type { ItemProps } from '../src/components/Item/types.ts'
-import { NsmpConnector } from '../src/services/nsmp.ts'
+import { NsmpConnector } from '../src/utils/nsmp'
 
 const versions = new NsmpConnector().versions
 

@@ -5,8 +5,8 @@ import { openNotification, parseNsmpTheme } from '@minitwiks/nsmp-vue-components
 import type { ItemProps } from '../components/Item'
 import { ItemType } from '../components/Item/types'
 import { loadCatalog } from '../services/catalog'
-import { nsmp } from '../services/nsmp'
-import type { ApplicationParameters } from '../services/nsmp'
+import { nsmp } from '../utils/nsmp'
+import type { ApplicationParameters } from '../utils/nsmp'
 import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from '../utils/theme'
 import removeIframePadding from '../services/iframe'
 

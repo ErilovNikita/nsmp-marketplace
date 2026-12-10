@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { IJsApi } from '@minitwiks/js-api'
-import { NsmpConnector, type UserRepository } from '../src/services/nsmp.ts'
+import { NsmpConnector, type UserRepository } from '../src/utils/nsmp'
 
 const repositories = [
   { url: 'https://github.com/owner/repo', type: 'Модуль' },

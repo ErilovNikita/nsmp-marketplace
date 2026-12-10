@@ -1,7 +1,7 @@
 import type { ItemProps } from '../components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '../components/Item/types'
-import { nsmp } from './nsmp'
-import type { ApplicationParameters } from './nsmp'
+import { nsmp } from '../utils/nsmp'
+import type { ApplicationParameters } from '../utils/nsmp'
 import { compareVersions, getLatestStableVersion } from '../utils/version'
 
 const types = {

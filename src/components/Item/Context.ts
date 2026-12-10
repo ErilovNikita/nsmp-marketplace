@@ -5,8 +5,8 @@ import type { ItemProps } from './types'
 import { getItemCompatibility } from './compatibility'
 import { getItemStatus } from './status'
 import { ItemType, ItemInstallType, iconsByType } from './types'
-import { nsmp } from '../../services/nsmp'
-import type { ApplicationRelease } from '../../services/nsmp'
+import { nsmp } from '../../utils/nsmp'
+import type { ApplicationRelease } from '../../utils/nsmp'
 
 export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<boolean>) {
     const detailsElement = ref<HTMLElement>()
