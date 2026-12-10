@@ -1,3 +1,5 @@
+import { isScalar, isSeq, parseDocument } from 'yaml'
+import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 import type { ItemProps } from '@/components/Item/types'
 import { ItemInstallType, ItemTag, ItemType } from '@/components/Item/types'
 import { nsmp } from '@/utils/nsmp'
@@ -73,6 +75,81 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
   const errorMessage = (cause: unknown) => {
     const message = cause instanceof Error ? cause.message : String(cause)
     return token ? message.split(token).join('[REDACTED]') : message
+  }
+  const userItems = new Set<CatalogItem>()
+  if (token && !import.meta.env.DEV && buildIn) {
+    const notify = (url: string, message: string) => openNotification({
+      title: 'Ошибка пользовательского репозитория',
+      description: `${url}: ${message}`,
+      type: 'error',
+      key: `repository-manifest:${url}`,
+      expandedByDefault: true,
+    })
+    try {
+      const result = await nsmp.repositories.manifests(token)
+      for (const notification of result.notifications) notify(notification.url, errorMessage(new Error(notification.message)))
+      for (const row of result.manifests) {
+        try {
+          const document = parseDocument(row.manifest)
+          if (document.errors.length) throw new Error(`Некорректный YAML в manifest.yaml: ${document.errors.map(error => error.message).join('; ')}`)
+          // Сохраняем исходную запись версий: число 4.20 должно остаться строкой «4.20».
+          const versions = document.get('supportedVersions', true)
+          if (isSeq(versions)) {
+            for (const version of versions.items) {
+              if (isScalar(version) && typeof version.value === 'number' && Number.isFinite(version.value)) {
+                version.value = version.source
+              }
+            }
+          }
+          const item = document.toJS({ maxAliasCount: 100 }) as CatalogItem
+          if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            throw new Error('manifest.yaml: ожидается объект с полями пакета')
+          }
+          const errors: string[] = []
+          for (const field of ['id', 'name'] as const) {
+            if (typeof item[field] !== 'string' || !item[field].trim()) errors.push(`${field}: ожидается непустая строка`)
+          }
+          if (!Object.hasOwn(types, item.type)) errors.push(`type: допустимые значения — ${Object.keys(types).join(', ')}`)
+          const fields = item as unknown as Record<string, unknown>
+          for (const field of ['modules', 'features', 'supportedVersions']) {
+            const value = fields[field]
+            if (value !== undefined && (!Array.isArray(value)
+              || !value.every(entry => typeof entry === 'string' && (field !== 'supportedVersions' || entry.trim())))) {
+              errors.push(`${field}: ожидается массив ${field === 'supportedVersions' ? 'непустых строк с версиями' : 'строк'}`)
+            }
+          }
+          for (const field of ['summary', 'description', 'author', 'docs', 'license', 'version', 'logo']) {
+            if (fields[field] !== undefined && typeof fields[field] !== 'string') errors.push(`${field}: ожидается строка`)
+          }
+          if (item.tags !== undefined && (!Array.isArray(item.tags) || item.tags.some(tag => !Object.hasOwn(tags, tag)))) {
+            errors.push(`tags: ожидается массив значений из списка ${Object.keys(tags).join(', ')}`)
+          }
+          if (item.installation !== undefined) {
+            if (!item.installation || typeof item.installation !== 'object' || Array.isArray(item.installation)) {
+              errors.push('installation: ожидается объект с полями mode, url, instructions')
+            } else {
+              if (!Object.hasOwn(installationModes, item.installation.mode)) errors.push('installation.mode: ожидается auto или manual')
+              for (const field of ['url', 'instructions'] as const) {
+                if (item.installation[field] !== undefined && typeof item.installation[field] !== 'string') {
+                  errors.push(`installation.${field}: ожидается строка`)
+                }
+              }
+            }
+          }
+          if (errors.length) throw new Error(`Некорректные поля manifest.yaml: ${errors.join('; ')}`)
+          if (catalog.items.some(existing => existing.id === item.id)) {
+            throw new Error(`Пакет с id ${item.id} уже присутствует в каталоге`)
+          }
+          item.repository = row.url
+          catalog.items.push(item)
+          userItems.add(item)
+        } catch (cause) {
+          notify(row.url, errorMessage(cause))
+        }
+      }
+    } catch (cause) {
+      notify('Пользовательские репозитории', errorMessage(cause))
+    }
   }
   console.info(logPrefix, 'Условия проверки обновлений', {
     hasGithubToken: !!token,
@@ -166,7 +243,7 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
       item: {
         id: item.id,
         name: item.name,
-        isStore: true,
+        isStore: !userItems.has(item),
         type: types[item.type],
         modules: item.modules,
         metadata: {

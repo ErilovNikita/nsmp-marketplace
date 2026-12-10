@@ -95,3 +95,26 @@ test('does not retry anonymously or expose tokens on authentication errors', asy
   })
   assert.equal(requests, 1)
 })
+
+test('loads manifests and individual repository errors in one request', async () => {
+  const result = {
+    manifests: [{ ...repositories[0], manifest: 'type: module\n' }],
+    notifications: [{ url: repositories[1]!.url, type: 'error', code: 'REPOSITORY_MANIFEST_ERROR', message: 'Репозиторий недоступен' }],
+  }
+  for (const response of [result, [result], [JSON.stringify(result)]]) {
+    const api = { restCallModule: async (...args: unknown[]) => {
+      assert.deepEqual(args, ['marketplace', 'getUserRepositoryManifests', 'test_token'])
+      return response
+    } } as unknown as IJsApi
+    assert.deepEqual(await new NsmpConnector(() => api).repositories.manifests(' test_token '), result)
+  }
+})
+
+test('rejects malformed manifest batches and empty tokens', async () => {
+  for (const response of [null, {}, { manifests: [null], notifications: [] }, { manifests: [], notifications: [{}] }]) {
+    const api = { restCallModule: async () => response } as unknown as IJsApi
+    await assert.rejects(new NsmpConnector(() => api).repositories.manifests('token'), /Некорректный ответ/)
+  }
+  const api = { restCallModule: async () => { throw new Error('Unexpected request') } } as unknown as IJsApi
+  await assert.rejects(new NsmpConnector(() => api).repositories.manifests('  '), /необходим токен/)
+})

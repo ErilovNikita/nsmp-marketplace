@@ -192,7 +192,32 @@ String getRepositoryManifest(String repository, String githubToken) {
     JsonOutput.toJson([manifest: MarketplaceRepositoryManifest.read(repository, githubToken)])
 }
 
+/**
+ * Читает манифесты всех сохранённых пользовательских репозиториев.
+ * @return JSON с manifests (url, type, manifest) и notifications (url, type, code, message)
+ * Ошибка отдельного репозитория не прерывает обработку остальных.
+ */
+String getUserRepositoryManifests(String githubToken) {
+    JsonOutput.toJson(MarketplaceRepositoryManifest.readAll(MarketplaceRepositories.get(api.keyValue), githubToken))
+}
+
 class MarketplaceRepositoryManifest {
+    static Map readAll(List<UserRepositoryDto> repositories, String githubToken) {
+        if (!githubToken?.trim()) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')
+        List manifests = []
+        List notifications = []
+        repositories.each { UserRepositoryDto repository ->
+            try {
+                manifests << [url: repository.url, type: repository.type, manifest: read(repository.url, githubToken)]
+            } catch (Exception ignored) {
+                // Транспортные исключения могут содержать секреты; возвращаем безопасное сообщение.
+                notifications << [url: repository.url, type: 'error', code: 'REPOSITORY_MANIFEST_ERROR',
+                    message: 'Не удалось прочитать manifest.yaml: репозиторий недоступен или файл отсутствует']
+            }
+        }
+        [manifests: manifests, notifications: notifications]
+    }
+
     static String read(String repository, String githubToken) {
         String token = githubToken?.trim()
         if (!token) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')

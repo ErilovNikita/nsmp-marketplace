@@ -4,7 +4,7 @@
     <module>
       <code>marketplace</code>
       <active>true</active>
-      <script checksum="35f1d731b126d76f9329bf7b7abd59172208af7bc59d93c369f837e370f1330f"><![CDATA[import ru.naumen.core.server.Version
+      <script checksum="d962b223b8ffad6cf82702222224e7ff4f545c4e869276d2dc68411345824bb6"><![CDATA[import ru.naumen.core.server.Version
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import ru.naumen.core.server.SpringContext
@@ -115,7 +115,23 @@ JsonOutput.toJson([repositories: MarketplaceRepositories.save(api.keyValue, repo
 String getRepositoryManifest(String repository, String githubToken) {
 JsonOutput.toJson([manifest: MarketplaceRepositoryManifest.read(repository, githubToken)])
 }
+String getUserRepositoryManifests(String githubToken) {
+JsonOutput.toJson(MarketplaceRepositoryManifest.readAll(MarketplaceRepositories.get(api.keyValue), githubToken))
+}
 class MarketplaceRepositoryManifest {
+static Map readAll(List<UserRepositoryDto> repositories, String githubToken) {
+if (!githubToken?.trim()) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')
+List manifests = []
+List notifications = []
+repositories.each { UserRepositoryDto repository ->
+try {
+manifests << [url: repository.url, type: repository.type, manifest: read(repository.url, githubToken)]
+} catch (Exception ignored) {
+notifications << [url: repository.url, type: 'error', code: 'REPOSITORY_MANIFEST_ERROR', message: 'Не удалось прочитать manifest.yaml: репозиторий недоступен или файл отсутствует']
+}
+}
+[manifests: manifests, notifications: notifications]
+}
 static String read(String repository, String githubToken) {
 String token = githubToken?.trim()
 if (!token) throw new IllegalArgumentException('Для получения manifest.yaml необходим токен GitHub')

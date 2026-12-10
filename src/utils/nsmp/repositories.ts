@@ -23,6 +23,25 @@ export class NsmpRepositories {
     return this.decode(await this.transport.call('getUserRepositories'))
   }
 
+  async manifests(githubToken: string): Promise<{
+    manifests: (UserRepository & { manifest: string })[]
+    notifications: { url: string; type: 'error'; code: string; message: string }[]
+  }> {
+    const token = githubToken.trim()
+    if (!token) throw new Error('Для получения manifest.yaml необходим токен GitHub')
+    const response = await this.transport.call('getUserRepositoryManifests', token)
+    let result = Array.isArray(response) ? response[0] : response
+    if (typeof result === 'string') result = JSON.parse(result)
+    if (!result || !Array.isArray(result.manifests) || !Array.isArray(result.notifications)
+      || !result.manifests.every((row: any) => row && typeof row.url === 'string'
+        && typeof row.type === 'string' && typeof row.manifest === 'string')
+      || !result.notifications.every((row: any) => row && typeof row.url === 'string'
+        && row.type === 'error' && typeof row.code === 'string' && typeof row.message === 'string')) {
+      throw new Error('Некорректный ответ получения манифестов пользовательских репозиториев')
+    }
+    return result
+  }
+
   async manifestType(url: string, githubToken: string): Promise<ItemType> {
     const token = githubToken.trim()
     if (!token) throw new Error('Для получения manifest.yaml необходим токен GitHub')
