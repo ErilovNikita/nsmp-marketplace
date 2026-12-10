@@ -74,21 +74,26 @@ defineEmits<CatalogSectionEmits>()
       >
         Фильтрация
       </Button>
-      <UserRepositories
-        v-if="canDetectInstalled && showUserRepositories"
-      />
+      
+      <UserRepositories v-if="canDetectInstalled && showUserRepositories"/>
     </div>
+
     <FilterPanel v-model="activeFilter" v-model:open="filterOpen" :criteria="filterCriteria" />
+    
     <p v-if="!available">{{ unavailableMessage }}</p>
+    
     <div v-else-if="loading" class="loading" role="status" aria-label="Загрузка">
       <Spin />
     </div>
+    
     <div v-else-if="error" role="alert">
       <p>{{ error }}</p>
       <button type="button" @click="$emit('retry')">Повторить загрузку</button>
     </div>
+    
     <p v-else-if="!items.length">{{ emptyMessage }}</p>
     <p v-else-if="!filteredItems.length">Нет пакетов, соответствующих выбранным фильтрам.</p>
+    
     <Table
       v-else-if="tableView"
       :columns="columns"
@@ -115,6 +120,7 @@ defineEmits<CatalogSectionEmits>()
           @click="clarifyCompatibility"
         >Уточнить совместимость</Button>
       </template>
+      
       <template #bodyCell="{ column, record }">
         <span v-if="column.key === 'icon'" class="table-icon" aria-hidden="true">
           <img v-if="record.logo" :src="record.logo" alt="" />
@@ -133,12 +139,15 @@ defineEmits<CatalogSectionEmits>()
           <span v-else>{{ record[column.key] }}</span>
         </template>
       </template>
+
     </Table>
+    
     <a-row v-else class="item-list" :gutter="[16,16]">
       <a-col class="item-col" :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-for="item in filteredItems" :key="item.item.id">
         <ItemComponent v-bind="item" />
       </a-col>
     </a-row>
+
     <Teleport v-if="selectedItem" to=".library-theme">
       <ItemDetails v-model:open="detailsOpen" v-bind="selectedItem" />
     </Teleport>
