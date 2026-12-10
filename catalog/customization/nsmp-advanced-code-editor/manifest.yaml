@@ -4,11 +4,14 @@ id: nsmp-advanced-code-editor
 type: customization
 name: Advanced Code Editor
 
-summary: Редактор скриптов с подсветкой Java/Groovy, поиском, миникартой, сворачиванием блоков и статус-баром — для администратора NSMP.
+summary: Продвинутый редактор скриптов для страниц администратора NSMP с подсветкой Java, поиском, миникартой и сворачиванием блоков.
 description: >-
-  CLI создаёт проект встроенного приложения с локальным прокси, mock-слоем `jsApi`,
-  сборкой ZIP и публикацией через ENV. Также подключает NSMP-пакеты и выбранные утилиты
-  к существующему проекту Vue + Vite.
+  Userscript-кастомизация, которая превращает стандартный CodeMirror на страницах
+  `*/sd/admin*` в полноценный редактор кода. Подсвечивает Java и Javadoc, добавляет
+  поиск по коду с подсветкой всех совпадений, миникарту с навигацией и собственный
+  gutter для сворачивания блоков — без аддонов CodeMirror. Не трогает обработчики
+  сохранения и не заменяет документ. Безопасно снимается через
+  `window.scriptEditor.destroy()`.
 
 author: ErilovNikita
 repository: https://github.com/ErilovNikita/nsmp-advanced-code-editor
@@ -17,19 +20,24 @@ license: MIT
 
 tags:
   - automation
+  - interface
+
 
 features:
-  - Шаблон Vue 3, TypeScript и Vite
-  - Проксирование запросов и mock `jsApi`
-  - Сборка ZIP и публикация приложения
-  - Подключение пакетов и утилит к существующему проекту
+  - Подсветка Java и Javadoc с fallback-токенайзером
+  - Поиск по коду с навигацией и подсветкой всех совпадений
+  - Миникарта с кликом, drag и управлением с клавиатуры
+  - Сворачивание блоков `{ }` собственным gutter без аддонов
+  - Комментарии `Ctrl+/` / `Cmd+/` с поддержкой мультивыделения
+  - Статус-бар с позицией курсора и количеством строк
+  - Безопасное снятие через `window.scriptEditor.destroy()`
 
 installation:
   mode: manual
   instructions: |-
-    **Требования:** Node.js 18+ и npm.
+    **Требования:** Tampermonkey или Violentmonkey
 
-    1. Запустите `npm create nsmp-embedded-app@latest`.
-    2. Следуйте подсказкам CLI.
-    3. В созданном проекте скопируйте `example.env` в `.env.development`.
-    4. Запустите приложение командой `npm run dev`.
+    1. Установите расширение [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/).
+    2. Скачайте `AdvancedCodeEditor.build.v<version>.js` из раздела Releases на GitHub.
+    3. Перетащите файл в окно менеджера userscript'ов или создайте новый скрипт и вставьте содержимое.
+    4. Откройте страницу `*/sd/admin*` — редактор должен обновиться.
