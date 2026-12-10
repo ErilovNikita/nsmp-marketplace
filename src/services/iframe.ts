@@ -12,7 +12,7 @@ export default function removeIframePadding(): void {
       let node: Element | null = firstApp
       while (node && node !== parentDoc.body) {
         if (node.id && node.id.startsWith('gwt-debug-tabLayoutPanelContentContainer')) {
-          (node as HTMLElement).style.padding = '1px'
+          (node as HTMLElement).style.padding = '2px'
           break
         }
         node = node.parentElement
