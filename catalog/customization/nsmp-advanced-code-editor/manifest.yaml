@@ -1,0 +1,35 @@
+schemaVersion: 1
+
+id: nsmp-advanced-code-editor
+type: customization
+name: Advanced Code Editor
+
+summary: Редактор скриптов с подсветкой Java/Groovy, поиском, миникартой, сворачиванием блоков и статус-баром — для администратора NSMP.
+description: >-
+  CLI создаёт проект встроенного приложения с локальным прокси, mock-слоем `jsApi`,
+  сборкой ZIP и публикацией через ENV. Также подключает NSMP-пакеты и выбранные утилиты
+  к существующему проекту Vue + Vite.
+
+author: ErilovNikita
+repository: https://github.com/ErilovNikita/nsmp-advanced-code-editor
+docs: https://github.com/ErilovNikita/nsmp-advanced-code-editor/blob/main/README.md
+license: MIT
+
+tags:
+  - automation
+
+features:
+  - Шаблон Vue 3, TypeScript и Vite
+  - Проксирование запросов и mock `jsApi`
+  - Сборка ZIP и публикация приложения
+  - Подключение пакетов и утилит к существующему проекту
+
+installation:
+  mode: manual
+  instructions: |-
+    **Требования:** Node.js 18+ и npm.
+
+    1. Запустите `npm create nsmp-embedded-app@latest`.
+    2. Следуйте подсказкам CLI.
+    3. В созданном проекте скопируйте `example.env` в `.env.development`.
+    4. Запустите приложение командой `npm run dev`.
