@@ -88,8 +88,10 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
       ? '—' : entry.state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
     compatibilityTone: entry.item.type === ItemType.Development
       ? undefined : entry.state.supported ? 'success' : 'neutral',
-    statusTone: entry.state.installed ? 'success' : 'neutral',
-    status: entry.state.installed ? 'Установлено' : 'Не установлено',
+    statusTone: entry.item.type === ItemType.ScriptCustomization
+      ? undefined : entry.state.installed ? 'success' : 'neutral',
+    status: entry.item.type === ItemType.ScriptCustomization
+      ? '—' : entry.state.installed ? 'Установлено' : 'Не установлено',
     update: entry.item.type !== ItemType.Application || !entry.state.installed ? '—'
       : entry.state.updateChecked || entry.state.updateAvailable ? getItemStatus(entry.state) : 'Не удалось проверить',
     updateError: entry.item.type === ItemType.Application ? entry.state.updateError : undefined,

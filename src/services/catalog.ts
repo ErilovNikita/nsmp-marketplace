@@ -45,6 +45,7 @@ interface CatalogItem {
   features?: string[]
   installation?: {
     mode: keyof typeof installationModes
+    url?: string
     instructions?: string
   }
 }
@@ -187,6 +188,7 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
         installation: {
           type: item.installation ? installationModes[item.installation.mode] : undefined,
           manual: item.installation?.instructions,
+          url: item.installation?.url,
         },
       },
       state: {

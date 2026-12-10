@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { parse, stringify } from 'yaml'
 import { manifestFromIssue } from '../scripts/manifest-from-issue.js'
-import { buildCatalog } from '../scripts/build-catalog.js'
+import { validateManifest, buildCatalog } from '../scripts/build-catalog.js'
 
 const template = parse(await fs.readFile(new URL('../.github/ISSUE_TEMPLATE/module-request.yml', import.meta.url), 'utf8'))
 const answers = {
@@ -51,4 +51,34 @@ test('отклоняет неполные формы и некорректные
 test('поддерживает автоматическую установку встроенного приложения', () => {
   const manifest = manifestFromIssue(body({ 'package-type': 'application', 'installation-mode': 'auto' }))
   assert.equal(manifest.installation.mode, 'auto')
+})
+
+
+test('поддерживает прямую ссылку автоустановки скрипта и сохраняет её в каталоге', async () => {
+  const url = 'https://example.com/script.user.js?version=1'
+  const manifest = manifestFromIssue(body({ 'package-type': 'customization', 'installation-mode': 'auto', 'installation-url': url }))
+  assert.equal(manifest.installation.url, url)
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'script-manifest-'))
+  try {
+    const folder = path.join(directory, 'customization', manifest.id)
+    await fs.mkdir(folder, { recursive: true })
+    await fs.writeFile(path.join(folder, 'manifest.yaml'), stringify(manifest))
+    const catalog = await buildCatalog(directory)
+    assert.equal(catalog.items[0].installation.url, url)
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('отклоняет автоустановку скрипта без ссылки и небезопасные URL', () => {
+  for (const type of ['customization', 'script']) {
+    const manifest = { schemaVersion: 1, id: 'test-script', name: 'Script', type, installation: { mode: 'auto' } }
+    assert.throws(() => validateManifest(manifest), /installation.url/)
+    for (const url of ['', 'relative.user.js', 'javascript:alert(1)', 'data:text/plain,script', 'file:///script.user.js', 123]) {
+      assert.throws(() => validateManifest({ ...manifest, installation: { mode: 'auto', url } }), /installation.url/)
+    }
+    assert.doesNotThrow(() => validateManifest({ ...manifest, installation: { mode: 'manual' } }))
+    assert.doesNotThrow(() => validateManifest({ ...manifest, installation: { mode: 'auto', url: 'https://example.com/script.user.js' } }))
+  }
+  assert.throws(() => manifestFromIssue(body({ 'package-type': 'customization', 'installation-mode': 'auto' })), /installation.url/)
 })

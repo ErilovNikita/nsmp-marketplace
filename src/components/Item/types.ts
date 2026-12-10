@@ -36,6 +36,7 @@ export interface ItemCompatibility {
 export interface ItemInstallation {
     type?: ItemInstallType;
     manual?: string;
+    url?: string;
 }
 
 /** Состояние пакета в текущей инсталляции. */

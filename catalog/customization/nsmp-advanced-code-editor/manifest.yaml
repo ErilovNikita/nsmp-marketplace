@@ -4,6 +4,12 @@ id: nsmp-advanced-code-editor
 type: customization
 name: Advanced Code Editor
 
+supportedVersions: 
+  - 4.18
+  - 4.19
+  - 4.20
+  - 4.21
+
 summary: Продвинутый редактор скриптов для страниц администратора NSMP с подсветкой Java, поиском, миникартой и сворачиванием блоков.
 description: >-
   Userscript-кастомизация, которая превращает стандартный CodeMirror на страницах
@@ -33,11 +39,5 @@ features:
   - Безопасное снятие через `window.scriptEditor.destroy()`
 
 installation:
-  mode: manual
-  instructions: |-
-    **Требования:** Tampermonkey или Violentmonkey
-
-    1. Установите расширение [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/).
-    2. Скачайте `AdvancedCodeEditor.build.v<version>.js` из раздела Releases на GitHub.
-    3. Перетащите файл в окно менеджера userscript'ов или создайте новый скрипт и вставьте содержимое.
-    4. Откройте страницу `*/sd/admin*` — редактор должен обновиться.
+  mode: auto
+  url: https://github.com/ErilovNikita/nsmp-advanced-code-editor/raw/main/install.user.js

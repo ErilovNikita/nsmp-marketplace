@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Modal } from '@minitwiks/nsmp-vue-components'
+import { Alert, Button, Modal } from '@minitwiks/nsmp-vue-components'
 import { LinkIcon, RefreshIcon, DownloadIcon } from 'nsmp-icons/vue'
 import ItemMarkdown from './ItemMarkdown.vue'
 import type { ItemProps } from './types'
@@ -17,6 +17,7 @@ const {
     packageUrl,
     installing,
     hasAutoInstallation,
+    isScriptInstallation,
     canInstall,
     releaseOpen,
     releaseLoading,
@@ -30,6 +31,13 @@ const {
 <template>
     <Modal v-model:open="open" title="О пакете" :width="760" :get-container="false" @cancel="open = false">
         <div ref="detailsElement" class="item-details">
+            <Alert
+                v-if="isScriptInstallation"
+                :open="true"
+                type="warning"
+                :closable="false"
+                message="Для установки скриптов кастомизации нужен Tampermonkey или совместимый менеджер скриптов. Подтвердите установку в менеджере."
+            />
             <header class="item-details__header">
                 <div class="item-details__logo" :class="{ 'item-details__logo--image': item.metadata.logo }" aria-hidden="true">
                     <img v-if="item.metadata.logo" :src="item.metadata.logo" alt="" />
@@ -83,7 +91,7 @@ const {
                 <a v-if="packageUrl" :href="packageUrl" target="_blank" rel="noopener noreferrer">Страница пакета</a>
             </nav>
             <p v-if="hasAutoInstallation && !canInstall" role="status">
-                {{ !repositoryUrl ? 'Для установки требуется ссылка на репозиторий GitHub.' : 'Установка доступна при запуске внутри NSMP вне режима разработки.' }}
+                {{ isScriptInstallation ? 'Для установки требуется прямая ссылка installation.url в манифесте.' : !repositoryUrl ? 'Для установки требуется ссылка на репозиторий GitHub.' : 'Установка доступна при запуске внутри NSMP вне режима разработки.' }}
             </p>
         </div>
         <template #footer>
@@ -94,9 +102,9 @@ const {
                     :loading="(!state.installed && installing) || releaseLoading"
                     :disabled="!canInstall || (!state.installed && installing) || releaseLoading"
                     @click="requestInstallation"
-                    :icon="state.installed ? RefreshIcon : !installing ? DownloadIcon : undefined"
+                    :icon="!isScriptInstallation && state.installed ? RefreshIcon : !installing ? DownloadIcon : undefined"
                 >
-                    {{ state.installed ? 'Обновить' : 'Установить' }}
+                    {{ !isScriptInstallation && state.installed ? 'Обновить' : 'Установить' }}
                 </Button>
                 <Button type="text" @click="open = false">Закрыть</Button>
             </div>

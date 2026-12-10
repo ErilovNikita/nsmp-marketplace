@@ -129,12 +129,18 @@ body:
     id: installation-mode
     attributes:
       label: Способ установки (installation.mode)
-      description: manual — установка по инструкции. auto — только для встроенных приложений (application) из GitHub. Для auto последний опубликованный релиз должен содержать единственный ZIP-asset с готовой сборкой клиентского приложения; архив исходников не подходит. Автоустановка доступна внутри NSMP при наличии доступа к GitHub.
+      description: manual — установка по инструкции. auto — для скриптов кастомизации (customization) по прямой ссылке установки либо встроенных приложений (application) из GitHub. Для auto последний опубликованный релиз должен содержать единственный ZIP-asset с готовой сборкой клиентского приложения; архив исходников не подходит. Автоустановка доступна внутри NSMP при наличии доступа к GitHub.
       options:
         - manual
         - auto
     validations:
       required: true
+  - type: input
+    id: installation-url
+    attributes:
+      label: Прямая ссылка установки (installation.url)
+      description: Обязательна для customization с режимом auto. Укажите HTTP(S)-ссылку, открывающую установку в Tampermonkey или совместимом менеджере, обычно на файл .user.js.
+      placeholder: https://example.com/script.user.js
   - type: textarea
     id: installation-instructions
     attributes:

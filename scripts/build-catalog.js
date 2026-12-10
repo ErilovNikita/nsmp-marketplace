@@ -38,6 +38,16 @@ export function validateManifest(item) {
     if (!isObject(item.installation) || !['manual', 'auto'].includes(item.installation.mode)) {
       throw new Error('installation.mode должен быть manual или auto')
     }
+    if (item.installation.url !== undefined) {
+      let url
+      try { url = new URL(item.installation.url) } catch { /* Проверяется ниже. */ }
+      if (!isText(item.installation.url) || !url || !['http:', 'https:'].includes(url.protocol)) {
+        throw new Error('installation.url должен быть прямой HTTP(S)-ссылкой на установку скрипта')
+      }
+    }
+    if (['customization', 'script'].includes(item.type) && item.installation.mode === 'auto' && !item.installation.url) {
+      throw new Error('Автоустановка скрипта кастомизации требует installation.url')
+    }
     if (item.installation.instructions !== undefined && !isText(item.installation.instructions)) {
       throw new Error('installation.instructions должен быть непустой строкой')
     }

@@ -94,6 +94,7 @@ export function manifestFromIssue(body) {
 
   manifest.installation = {
     mode: values['installation-mode'],
+    ...(values['installation-url'] ? { url: values['installation-url'] } : {}),
     instructions: values['installation-instructions'],
   }
 
@@ -105,12 +106,13 @@ export function manifestFromIssue(body) {
 
   if (
     manifest.installation.mode === 'auto'
+    && !['customization', 'script'].includes(manifest.type)
     && (
       manifest.type !== 'application'
       || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(manifest.repository)
     )
   ) {
-    throw new Error('Автоустановка требует type: application и repository вида https://github.com/owner/repo')
+    throw new Error('Автоустановка требует customization с installation.url либо application с repository вида https://github.com/owner/repo')
   }
 
   return manifest

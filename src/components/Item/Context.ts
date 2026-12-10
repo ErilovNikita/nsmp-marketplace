@@ -78,14 +78,18 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
     const repositoryUrl = computed(() => externalUrl(props.item.metadata.links?.repository))
     const docsUrl = computed(() => externalUrl(props.item.metadata.links?.docs))
     const packageUrl = computed(() => externalUrl(props.item.metadata.links?.website))
+    const installationUrl = computed(() => externalUrl(props.item.installation.url))
+    const isScriptInstallation = computed(() => props.item.type === ItemType.ScriptCustomization)
     const installing = ref(false)
     const releaseOpen = ref(false)
     const releaseLoading = ref(false)
     const release = ref<ApplicationRelease>()
     const releaseError = ref('')
     const installError = ref('')
-    const hasAutoInstallation = computed(() => props.item.type === ItemType.Application && props.item.installation.type === ItemInstallType.Auto)
-    const canInstall = computed(() => hasAutoInstallation.value && !import.meta.env.DEV && nsmp.installation.isEmbedded() && !!repositoryUrl.value)
+    const hasAutoInstallation = computed(() => (props.item.type === ItemType.Application || isScriptInstallation.value) && props.item.installation.type === ItemInstallType.Auto)
+    const canInstall = computed(() => hasAutoInstallation.value && (isScriptInstallation.value
+        ? !!installationUrl.value
+        : !import.meta.env.DEV && nsmp.installation.isEmbedded() && !!repositoryUrl.value))
     watch(() => props.item.id, () => {
         installError.value = ''
         releaseOpen.value = false
@@ -94,6 +98,10 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
     watch(open, value => { if (!value) releaseOpen.value = false })
 
     async function requestInstallation() {
+        if (isScriptInstallation.value) {
+            if (canInstall.value && installationUrl.value) window.open(installationUrl.value, '_blank', 'noopener,noreferrer')
+            return
+        }
         if (!props.state.installed) return installApplication()
         if (installing.value || releaseLoading.value || !canInstall.value || !repositoryUrl.value) return
         const item = props.item
@@ -155,6 +163,7 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
         packageUrl,
         installing,
         hasAutoInstallation,
+        isScriptInstallation,
         canInstall,
         releaseOpen,
         releaseLoading,
