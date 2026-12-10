@@ -31,7 +31,6 @@ interface CatalogItem {
   logo?: string
   id: string
   name: string
-  isStore?: boolean
   type: keyof typeof types
   summary?: string
   description?: string
@@ -106,7 +105,6 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
     if ((item.supportedVersions !== undefined
       && (!Array.isArray(item.supportedVersions)
         || !item.supportedVersions.every(version => typeof version === 'string' && version.trim().length > 0)))
-      || (item.isStore !== undefined && typeof item.isStore !== 'boolean')
       || !Object.hasOwn(types, item.type)
       || (item.tags ?? []).some(tag => !Object.hasOwn(tags, tag))
       || (item.installation && !Object.hasOwn(installationModes, item.installation.mode))) {
@@ -168,7 +166,7 @@ export async function loadCatalog(buildIn = false, parameters?: ApplicationParam
       item: {
         id: item.id,
         name: item.name,
-        isStore: item.isStore ?? false,
+        isStore: true,
         type: types[item.type],
         modules: item.modules,
         metadata: {

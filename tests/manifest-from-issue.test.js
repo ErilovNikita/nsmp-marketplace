@@ -19,7 +19,7 @@ const body = (overrides = {}) => template.body.filter(field => field.id).map(fie
 
 test('сохраняет Markdown, версии строками и списки; пропускает пустые поля', async () => {
   const manifest = manifestFromIssue(body().replaceAll('\n', '\r\n'))
-  assert.equal(manifest.isStore, true)
+  assert.equal(Object.hasOwn(manifest, 'isStore'), false)
   assert.equal(manifest.description, answers.description)
   assert.deepEqual(manifest.supportedVersions, ['4.10', '4.21'])
   assert.deepEqual(manifest.tags, ['integration', 'automation'])
@@ -33,7 +33,7 @@ test('сохраняет Markdown, версии строками и списки
     await fs.writeFile(path.join(directory, 'module', manifest.id, 'manifest.yaml'), stringify(manifest))
     const catalog = await buildCatalog(directory)
     assert.equal(catalog.items[0].id, manifest.id)
-    assert.equal(catalog.items[0].isStore, true)
+    assert.equal(Object.hasOwn(catalog.items[0], 'isStore'), false)
     assert.deepEqual(catalog.items[0].supportedVersions, ['4.10', '4.21'])
   } finally {
     await fs.rm(directory, { recursive: true, force: true })
@@ -85,12 +85,19 @@ test('отклоняет автоустановку скрипта без ссы
   assert.throws(() => manifestFromIssue(body({ 'package-type': 'customization', 'installation-mode': 'auto' })), /installation.url/)
 })
 
-test('isStore принимает только булевы значения', () => {
-  const manifest = { schemaVersion: 1, id: 'test-package', name: 'Package', type: 'module' }
-  for (const isStore of [true, false, undefined]) {
-    assert.doesNotThrow(() => validateManifest({ ...manifest, isStore }))
-  }
-  for (const isStore of ['true', 'false', 0, 1, null]) {
-    assert.throws(() => validateManifest({ ...manifest, isStore }), /isStore/)
+test('игнорирует устаревший isStore в манифесте и не включает его в каталог', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'catalog-source-'))
+  try {
+    const folder = path.join(directory, 'module', 'test-package')
+    await fs.mkdir(folder, { recursive: true })
+    for (const isStore of [true, false, 'false', null, undefined]) {
+      const manifest = { schemaVersion: 1, id: 'test-package', name: 'Package', type: 'module', isStore }
+      await fs.writeFile(path.join(folder, 'manifest.yaml'), stringify(manifest))
+      const catalog = await buildCatalog(directory)
+      assert.equal(catalog.items.length, 1)
+      assert.equal(Object.hasOwn(catalog.items[0], 'isStore'), false)
+    }
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true })
   }
 })
