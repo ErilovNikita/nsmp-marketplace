@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
-import { ItemType } from '../Item/types'
-import { nsmp } from '../../utils/nsmp'
+import { ItemType } from '@/components/Item/types'
+import { nsmp } from '@/utils/nsmp'
 import type { Repository } from './types'
 import { prepareRepositories } from './validation'
 

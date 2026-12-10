@@ -2,15 +2,15 @@
 import { Button, Table } from '@minitwiks/nsmp-vue-components'
 import { Select, Spin } from 'ant-design-vue'
 import { ChangeRespIcon, FilterIcon, UnmassIcon } from 'nsmp-icons/vue'
-import FilterPanel from '../FilterPanel/FilterPanel.vue'
-import ItemDetails from '../Item/ItemDetails.vue'
-import UserRepositories from '../UserRepositories/UserRepositories.vue'
-import { ItemType, iconsByType } from '../Item/types'
-import { ItemComponent } from '../Item'
+import FilterPanel from '@/components/FilterPanel/FilterPanel.vue'
+import ItemDetails from '@/components/Item/ItemDetails.vue'
+import UserRepositories from '@/components/UserRepositories/UserRepositories.vue'
+import { ItemType, iconsByType } from '@/components/Item/types'
+import { ItemComponent } from '@/components/Item'
 import { useCatalogSectionContext } from './context'
 import type { CatalogSectionProps, CatalogSectionEmits } from './types'
 import { ref } from 'vue'
-import { nsmp } from '../../utils/nsmp'
+import { nsmp } from '@/utils/nsmp'
 
 const filterOpen = ref(false)
 const buildIn = ref<boolean>(nsmp.installation.isEmbedded())

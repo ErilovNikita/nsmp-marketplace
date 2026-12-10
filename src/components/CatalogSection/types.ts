@@ -1,5 +1,5 @@
-import type { ItemProps } from '../Item'
-import type { ItemType } from '../Item/types'
+import type { ItemProps } from '@/components/Item'
+import type { ItemType } from '@/components/Item/types'
 
 export interface CatalogSectionProps {
   items: ItemProps[]

@@ -1,7 +1,7 @@
-import type { FilterCondition, FilterCriterion, FilterOption } from '../FilterPanel/types'
-import type { ItemProps } from '../Item/types.ts'
-import { ItemType } from '../Item/enums.ts'
-import { getItemCompatibility } from '../Item/compatibility.ts'
+import type { FilterCondition, FilterCriterion, FilterOption } from '@/components/FilterPanel/types'
+import type { ItemProps } from '@/components/Item/types.ts'
+import { ItemType } from '@/components/Item/enums.ts'
+import { getItemCompatibility } from '@/components/Item/compatibility.ts'
 
 interface CatalogCriterion extends Omit<FilterCriterion, 'operators' | 'options'> {
   getOptions: (entry: ItemProps, canDetectInstallation: boolean) => FilterOption[]

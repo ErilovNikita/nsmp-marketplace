@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import zipPack from "vite-plugin-zip-pack";
@@ -10,6 +11,11 @@ export default defineConfig(({ mode }) => {
     .replace(/\/sd$/, '')
 
   const config = {
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url))
+      }
+    },
     define: {
       __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0')
     },

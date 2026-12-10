@@ -1,13 +1,13 @@
 import { computed, ref, watch } from 'vue'
 import type { TableRecord } from '@minitwiks/nsmp-vue-components'
-import { ItemType } from '../Item/types'
-import type { FilterModel } from '../FilterPanel/types'
+import { ItemType } from '@/components/Item/types'
+import type { FilterModel } from '@/components/FilterPanel/types'
 import { getCatalogFilterCriteria, matchesCatalogCondition } from './filters'
-import { matchesFilter } from '../FilterPanel/match'
-import type { ItemProps } from '../Item'
+import { matchesFilter } from '@/components/FilterPanel/match'
+import type { ItemProps } from '@/components/Item'
 import type { CatalogSectionProps } from './types'
 import { createTableColumns, toTableRow } from './table'
-import { nsmp } from '../../utils/nsmp'
+import { nsmp } from '@/utils/nsmp'
 
 export function useCatalogSectionContext(props: Readonly<Required<CatalogSectionProps>>) {
   // Режим отображения и фильтры.

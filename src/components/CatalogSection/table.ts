@@ -1,8 +1,8 @@
 import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
-import { ItemType } from '../Item/enums'
-import type { ItemProps } from '../Item/types'
-import { getItemCompatibility } from '../Item/compatibility'
-import { getItemStatus } from '../Item/status'
+import { ItemType } from '@/components/Item/enums'
+import type { ItemProps } from '@/components/Item/types'
+import { getItemCompatibility } from '@/components/Item/compatibility'
+import { getItemStatus } from '@/components/Item/status'
 
 interface TableOptions {
   showInstallation: boolean

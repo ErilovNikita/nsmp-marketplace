@@ -6,7 +6,7 @@
     import { getItemStatus } from './status'
     import { ItemType, iconsByType } from './types'
     import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
-    import { nsmp } from '../../utils/nsmp'
+    import { nsmp } from '@/utils/nsmp'
 
     defineOptions({
         name: 'ItemComponent',

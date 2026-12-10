@@ -1,5 +1,5 @@
 import type { IJsApi } from '@minitwiks/js-api'
-import type { ItemType } from '../../components/Item/types.ts'
+import type { ItemType } from '@/components/Item/types.ts'
 
 export type ApiProvider = () => IJsApi
 

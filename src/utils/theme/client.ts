@@ -1,4 +1,4 @@
-import { Dispatch } from '../dispatch'
+import { Dispatch } from '@/utils/dispatch'
 
 /** Ошибка загрузки конфигурации темы. */
 export class ThemeError extends Error {

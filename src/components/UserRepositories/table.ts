@@ -1,4 +1,4 @@
-import { ItemType } from '../Item/types'
+import { ItemType } from '@/components/Item/types'
 
 export const typeOptions = Object.values(ItemType).map(value => ({ value, label: value }))
 export const columns = [
