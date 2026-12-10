@@ -6,6 +6,7 @@ import { LockIcon, CodeIcon, CopyTemplateIcon, EditIcon, PrivacyIcon } from 'nsm
 export interface Item {
     id: string;
     name: string;
+    isStore: boolean;
     type?: ItemType;
     modules?: string[];
     metadata: ItemMetadata;

@@ -61,6 +61,7 @@ export function manifestFromIssue(body) {
 
   const manifest = {
     schemaVersion: 1,
+    isStore: true,
     id: values['package-id'],
     name: values['package-name'],
     type: values['package-type'],

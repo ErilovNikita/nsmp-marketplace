@@ -19,6 +19,7 @@ const body = (overrides = {}) => template.body.filter(field => field.id).map(fie
 
 test('сохраняет Markdown, версии строками и списки; пропускает пустые поля', async () => {
   const manifest = manifestFromIssue(body().replaceAll('\n', '\r\n'))
+  assert.equal(manifest.isStore, true)
   assert.equal(manifest.description, answers.description)
   assert.deepEqual(manifest.supportedVersions, ['4.10', '4.21'])
   assert.deepEqual(manifest.tags, ['integration', 'automation'])
@@ -32,6 +33,7 @@ test('сохраняет Markdown, версии строками и списки
     await fs.writeFile(path.join(directory, 'module', manifest.id, 'manifest.yaml'), stringify(manifest))
     const catalog = await buildCatalog(directory)
     assert.equal(catalog.items[0].id, manifest.id)
+    assert.equal(catalog.items[0].isStore, true)
     assert.deepEqual(catalog.items[0].supportedVersions, ['4.10', '4.21'])
   } finally {
     await fs.rm(directory, { recursive: true, force: true })
@@ -81,4 +83,14 @@ test('отклоняет автоустановку скрипта без ссы
     assert.doesNotThrow(() => validateManifest({ ...manifest, installation: { mode: 'auto', url: 'https://example.com/script.user.js' } }))
   }
   assert.throws(() => manifestFromIssue(body({ 'package-type': 'customization', 'installation-mode': 'auto' })), /installation.url/)
+})
+
+test('isStore принимает только булевы значения', () => {
+  const manifest = { schemaVersion: 1, id: 'test-package', name: 'Package', type: 'module' }
+  for (const isStore of [true, false, undefined]) {
+    assert.doesNotThrow(() => validateManifest({ ...manifest, isStore }))
+  }
+  for (const isStore of ['true', 'false', 0, 1, null]) {
+    assert.throws(() => validateManifest({ ...manifest, isStore }), /isStore/)
+  }
 })

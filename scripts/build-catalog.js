@@ -14,6 +14,9 @@ const isText = value => typeof value === 'string' && value.trim().length > 0
 export function validateManifest(item) {
   if (!isObject(item)) throw new Error('манифест должен быть объектом')
   if (item.schemaVersion !== 1) throw new Error('schemaVersion должен быть равен 1')
+  if (item.isStore !== undefined && typeof item.isStore !== 'boolean') {
+    throw new Error('isStore должен быть булевым значением')
+  }
   for (const field of ['id', 'name', 'type']) {
     if (!isText(item[field])) throw new Error(`обязательное поле ${field} должно быть непустой строкой`)
   }
