@@ -1,0 +1,40 @@
+.repositories {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.repositories> * {
+  width: 100%;
+}
+
+.repositories__type {
+  width: 100%;
+  min-width: 190px;
+}
+
+.repositories__actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.repositories__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 200px;
+}
+
+.repositories__fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
