@@ -54,6 +54,7 @@ export function toTableRow(entry: ItemProps) {
   return {
     id: item.id,
     name: item.name,
+    isStore: item.isStore,
     logo: item.metadata.logo,
     iconType: item.type ?? ItemType.Development,
     type: item.type ?? '—',

@@ -129,3 +129,26 @@ div.section {
   margin-top: 2px;
   fill: currentColor;
 }
+
+.table-user-package {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 6px;
+  color: #f3b36b;
+}
+
+.table-user-package :deep(svg) {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.table-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

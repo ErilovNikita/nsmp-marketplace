@@ -5,7 +5,7 @@
     import { getItemCompatibility } from './compatibility'
     import { getItemStatus } from './status'
     import { ItemType, iconsByType } from './types'
-    import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
+    import { ArchiveIcon, ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
     import { nsmp } from '@/utils/nsmp'
 
     defineOptions({
@@ -36,7 +36,13 @@
                 <component v-else :is="itemIcon" />
             </div>
             <div class="item__labels">
-                <h3 class="item__name">{{ props.item.name }}</h3>
+                <h3 class="item__name">
+                    <span>{{ props.item.name }}</span>
+                    <span v-if="!props.item.isStore" class="item__user-package" title="Пакет из пользовательского репозитория">
+                        <ArchiveIcon aria-hidden="true" />
+                        <span class="item__sr-only">Пакет из пользовательского репозитория</span>
+                    </span>
+                </h3>
                 <div v-if="props.item.metadata.author" class="item__author" :title="`Автор: ${props.item.metadata.author}`">
                     <ChangeRespIcon aria-hidden="true" />
                     <span><span class="item__sr-only">Автор: </span>{{ props.item.metadata.author }}</span>

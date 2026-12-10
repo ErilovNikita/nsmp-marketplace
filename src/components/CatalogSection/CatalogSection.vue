@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Button, Table } from '@minitwiks/nsmp-vue-components'
 import { Select, Spin } from 'ant-design-vue'
-import { ChangeRespIcon, FilterIcon, UnmassIcon } from 'nsmp-icons/vue'
+import { ArchiveIcon, ChangeRespIcon, FilterIcon, UnmassIcon } from 'nsmp-icons/vue'
 import FilterPanel from '@/components/FilterPanel/FilterPanel.vue'
 import ItemDetails from '@/components/Item/ItemDetails.vue'
 import UserRepositories from '@/components/UserRepositories/UserRepositories.vue'
@@ -131,6 +131,13 @@ defineEmits<CatalogSectionEmits>()
         <span v-if="column.key === 'icon'" class="table-icon" aria-hidden="true">
           <img v-if="record.logo" :src="record.logo" alt="" />
           <component v-else :is="iconsByType[record.iconType as ItemType]" />
+        </span>
+        <span v-else-if="column.key === 'name'">
+          {{ record.name }}
+          <span v-if="!record.isStore" class="table-user-package" title="Пакет из пользовательского репозитория">
+            <ArchiveIcon aria-hidden="true" />
+            <span class="table-sr-only">Пакет из пользовательского репозитория</span>
+          </span>
         </span>
         <span v-else-if="column.key === 'author'" class="table-author">
           <ChangeRespIcon v-if="record.author !== '—'" aria-hidden="true" />

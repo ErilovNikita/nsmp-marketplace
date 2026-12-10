@@ -82,6 +82,17 @@
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
+.item__user-package {
+    display: inline-flex;
+    vertical-align: -2px;
+    margin-left: 6px;
+    color: #f3b36b;
+}
+.item__user-package :deep(svg) {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
 .item__author {
     display: flex;
     align-items: flex-start;
