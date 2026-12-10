@@ -8,6 +8,7 @@ import { loadCatalog } from '../services/catalog'
 import { nsmp } from '../services/nsmp'
 import type { ApplicationParameters } from '../services/nsmp'
 import { getCurrentUserTheme, getThemeConfigurationByCode, ThemeError } from '../utils/theme'
+import removeIframePadding from '../services/iframe'
 
 export function useApp() {
   const themeProperties = ref<NsmpThemeProperties>()
@@ -73,6 +74,7 @@ export function useApp() {
 
   onMounted(async () => {
     void refreshCatalog()
+    void removeIframePadding()
 
     try {
       const themeCode: string = await getCurrentUserTheme(jsApi.getCurrentUser().uuid)

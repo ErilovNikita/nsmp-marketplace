@@ -1,4 +1,12 @@
-/* Center button icons without the library's baseline offset. */
+#app > div.library-theme > section.ant-layout > main.ant-layout-content {
+    background-color: var(--library-tabs-color-bg-container)!important;
+    padding: 0 !important;
+    border: none !important;
+}
+#app > div.library-theme > section.ant-layout > main.ant-layout-content > section.ant-layout > main.ant-layout-content {
+    border: none !important;
+}
+
 .ant-btn {
     display: inline-flex;
     align-items: center;
