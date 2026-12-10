@@ -1,3 +1,5 @@
+import { ItemType, ItemTag, ItemInstallType } from './enums'
+export { ItemType, ItemTag, ItemInstallType } from './enums'
 import type { Component } from 'vue';
 import { LockIcon, CodeIcon, CopyTemplateIcon, EditIcon, PrivacyIcon } from 'nsmp-icons/vue';
 
@@ -54,14 +56,6 @@ export interface ItemProps {
     state: ItemState;
 }
 
-export enum ItemType {
-    Application = "Встроенное приложение",
-    Module = "Модуль",
-    ScriptCustomization = "Скрипт кастомизации",
-    Theme = "Тема",
-    Development = "Разработка"
-}
-
 export const iconsByType = {
     [ItemType.Application]: PrivacyIcon,
     [ItemType.Module]: LockIcon,
@@ -69,18 +63,3 @@ export const iconsByType = {
     [ItemType.Theme]: CopyTemplateIcon,
     [ItemType.Development]: CodeIcon,
 } as const satisfies Record<ItemType, Component>;
-
-export enum ItemTag {
-    Integration = "Интеграция",
-    Analytics = "Аналитика",
-    Automation = "Автоматизация",
-    Security = "Безопасность",
-    Infrastructure = "Инфраструктура",
-    Interface = "Интерфейс",
-    Development = "Разработка",
-}
-
-export enum ItemInstallType {
-    Manual = "Ручная установка",
-    Auto = "Автоматическая установка"
-}
