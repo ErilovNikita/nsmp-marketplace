@@ -2,6 +2,7 @@
     import { computed, ref } from 'vue'
     import ItemDetails from './ItemDetails.vue'
     import type { ItemProps } from './types'
+    import { getItemCompatibility } from './compatibility'
     import { getItemStatus } from './status'
     import { ItemType, iconsByType } from './types'
     import { ChangeRespIcon, HintIcon } from 'nsmp-icons/vue'
@@ -14,6 +15,7 @@
 
     const props = defineProps<ItemProps>()
     const showInstallationState = !import.meta.env.DEV && nsmp.installation.isEmbedded()
+    const compatibility = computed(() => getItemCompatibility(props))
     const detailsOpen = ref(false)
     const itemIcon = computed(() => iconsByType[props.item.type ?? ItemType.Development])
 </script>
@@ -54,9 +56,9 @@
                     <span class="item__version-label">Версия</span>
                     <span class="item__version-value">{{ props.item.metadata.version }}</span>
                 </span>
-                <span v-if="showInstallationState && props.item.type !== ItemType.Development" class="item__status" :class="props.state.supported ? 'item__status--supported' : 'item__status--unconfirmed'">
+                <span v-if="showInstallationState && props.item.type !== ItemType.Development" class="item__status" :class="`item__status--${compatibility.tone}`">
                     <span class="item__status-dot" aria-hidden="true"></span>
-                    <span>{{ props.state.supported ? 'Совместимо' : 'Поддержка не подтверждена' }}</span>
+                    <span>{{ compatibility.label }}</span>
                 </span>
                 <span v-if="showInstallationState && props.state.updateAvailable" class="item__status item__status--update">
                     <span class="item__status-dot" aria-hidden="true"></span><span>Доступно обновление</span>

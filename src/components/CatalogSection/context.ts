@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
 import { ItemType } from '../Item/types'
 import type { FilterCriterion, FilterValue } from '../FilterPanel/types'
+import { getItemCompatibility } from '../Item/compatibility'
 import { getItemStatus } from '../Item/status'
 import type { ItemProps } from '../Item'
 import type { CatalogSectionProps } from './types'
@@ -103,9 +104,9 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     author: entry.item.metadata.author ?? '—',
     version: entry.item.metadata.version ?? '—',
     compatibility: entry.item.type === ItemType.Development
-      ? '—' : entry.state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
+      ? '—' : getItemCompatibility(entry).label,
     compatibilityTone: entry.item.type === ItemType.Development
-      ? undefined : entry.state.supported ? 'success' : 'neutral',
+      ? undefined : getItemCompatibility(entry).tone,
     statusTone: entry.item.type === ItemType.ScriptCustomization
       ? undefined : entry.state.installed ? 'success' : 'neutral',
     status: entry.item.type === ItemType.ScriptCustomization

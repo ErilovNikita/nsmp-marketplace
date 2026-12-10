@@ -112,3 +112,5 @@ div.section {
   background: var(--library-button-default-active-bg)!important;
   color: var(--library-button-default-active-color)!important;
 }
+
+.table-status--error { --status-color: var(--ant-color-error, #ff4d4f); }

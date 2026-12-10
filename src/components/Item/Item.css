@@ -194,8 +194,8 @@
     background: var(--item-status-color);
 }
 .item__status--installed { --item-status-color: #299568; }
-.item__status--supported { --item-status-color: #299568; }
-.item__status--unconfirmed { --item-status-color: #999; }
+.item__status--success { --item-status-color: #299568; }
+.item__status--neutral { --item-status-color: #999; }
 .item__status--update { --item-status-color: #c28a28; }
 .item__button {
     flex-shrink: 0;
@@ -216,3 +216,5 @@
 @media (prefers-reduced-motion: reduce) {
     .item { transition: none; }
 }
+
+.item__status--error { --item-status-color: var(--ant-color-error, #ff4d4f); }

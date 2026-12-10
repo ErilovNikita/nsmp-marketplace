@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { openNotification } from '@minitwiks/nsmp-vue-components/utils'
 import type { ItemProps } from './types'
+import { getItemCompatibility } from './compatibility'
 import { getItemStatus } from './status'
 import { ItemType, ItemInstallType, iconsByType } from './types'
 import { nsmp } from '../../services/nsmp'
@@ -32,6 +33,7 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
         })
     }, { flush: 'post' })
 
+    const compatibility = computed(() => getItemCompatibility(props))
     const metadata = computed(() => {
         const { item, state } = props
         return {
@@ -43,7 +45,7 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
             supportedVersions: item.compatibility.supportedVersions?.join(', '),
             compatibility: !showInstallationState || item.type === ItemType.Development
                 ? undefined
-                : state.supported ? 'Совместимо' : 'Поддержка не подтверждена',
+                : compatibility.value.label,
             status: showInstallationState && state.installed ? getItemStatus(state) : undefined,
             tags: item.metadata.tags?.join(', '),
             installType: item.type === ItemType.Development ? undefined : item.installation.type,
@@ -156,6 +158,7 @@ export function useItemDetailsContext(props: Readonly<ItemProps>, open: Ref<bool
     return {
         detailsElement,
         metadata,
+        compatibility,
         itemIcon,
         primaryFields,
         repositoryUrl,

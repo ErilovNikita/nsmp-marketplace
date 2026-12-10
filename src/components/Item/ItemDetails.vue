@@ -10,6 +10,7 @@ const open = defineModel<boolean>('open', { required: true })
 const {
     detailsElement,
     metadata,
+    compatibility,
     itemIcon,
     primaryFields,
     repositoryUrl,
@@ -58,8 +59,9 @@ const {
                                     <span v-for="version in item.compatibility.supportedVersions" :key="version" class="item-details__tag">{{ version }}</span>
                                 </div>
                                 <span v-else-if="key === 'compatibility' || key === 'status'" class="item-details__status" :class="{
-                                    'item-details__status--success': key === 'compatibility' ? state.supported : !state.updateAvailable && state.installed,
-                                    'item-details__status--unconfirmed': key === 'compatibility' && !state.supported,
+                                    'item-details__status--success': key === 'compatibility' ? compatibility.tone === 'success' : !state.updateAvailable && state.installed,
+                                    'item-details__status--unconfirmed': key === 'compatibility' && compatibility.tone === 'neutral',
+                                    'item-details__status--error': key === 'compatibility' && compatibility.tone === 'error',
                                     'item-details__status--update': key === 'status' && state.updateAvailable,
                                 }">
                                     <span class="item-details__status-dot" aria-hidden="true"></span>

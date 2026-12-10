@@ -226,3 +226,5 @@
 .item-details__actions :deep(.ant-btn + .ant-btn) {
     margin-inline-start: 0;
 }
+
+.item-details__status--error { --details-status-color: var(--ant-color-error, #ff4d4f); }
