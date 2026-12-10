@@ -1,7 +1,8 @@
 import { computed, ref, watch } from 'vue'
 import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
 import { ItemType } from '../Item/types'
-import type { FilterCriterion, FilterValue } from '../FilterPanel/types'
+import type { FilterCriterion, FilterModel } from '../FilterPanel/types'
+import { matchesFilter } from '../FilterPanel/match'
 import { getItemCompatibility } from '../Item/compatibility'
 import { getItemStatus } from '../Item/status'
 import type { ItemProps } from '../Item'
@@ -15,10 +16,11 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     { label: 'Все типы', value: '' },
     ...props.filterTypes.map(type => ({ label: type, value: type })),
   ])
-  const activeFilter = ref<FilterValue>()
+  const activeFilter = ref<FilterModel>()
   const filterCriteria = computed<FilterCriterion[]>(() => [{
     value: 'tags',
     label: 'Теги',
+    placeholder: 'Выберите тег',
     operators: [
       { value: 'contains', label: 'содержит' },
       { value: 'notContains', label: 'не содержит' },
@@ -26,14 +28,29 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     options: [...new Set(props.items.flatMap(entry => entry.item.metadata.tags ?? []))]
       .sort((left, right) => left.localeCompare(right, 'ru'))
       .map(tag => ({ label: tag, value: tag })),
+  }, {
+    value: 'author',
+    label: 'Автор',
+    placeholder: 'Выберите автора',
+    operators: [
+      { value: 'contains', label: 'содержит' },
+      { value: 'notContains', label: 'не содержит' },
+    ],
+    options: [...new Set(props.items.flatMap(entry => entry.item.metadata.author ? [entry.item.metadata.author] : []))]
+      .sort((left, right) => left.localeCompare(right, 'ru'))
+      .map(author => ({ label: author, value: author })),
   }])
   const filteredItems = computed(() => props.items.filter(entry => {
     const matchesType = !props.showTypeFilter || !selectedType.value || !props.filterTypes.includes(selectedType.value)
       || entry.item.type === selectedType.value
-    const filter = activeFilter.value
-    const hasTag = entry.item.metadata.tags?.some(tag => tag === filter?.value) ?? false
-    const matchesTags = !filter || (filter.operator === 'notContains' ? !hasTag : hasTag)
-    return matchesType && matchesTags
+    const matchesExpression = matchesFilter(activeFilter.value, condition => {
+      if (!['tags', 'author'].includes(condition.criterion)) return false
+      const containsValue = condition.criterion === 'author'
+        ? entry.item.metadata.author === condition.value
+        : entry.item.metadata.tags?.some(tag => tag === condition.value) ?? false
+      return condition.operator === 'notContains' ? !containsValue : containsValue
+    })
+    return matchesType && matchesExpression
   }))
   const selectedItem = ref<ItemProps>()
   const detailsOpen = ref(false)
