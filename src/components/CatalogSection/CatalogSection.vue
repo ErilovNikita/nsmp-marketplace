@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Button, Table } from '@minitwiks/nsmp-vue-components'
 import { Select, Spin } from 'ant-design-vue'
-import { UnmassIcon } from 'nsmp-icons/vue'
+import { FilterIcon, UnmassIcon } from 'nsmp-icons/vue'
+import FilterPanel from '../FilterPanel/FilterPanel.vue'
 import ItemDetails from '../Item/ItemDetails.vue'
 import UserRepositories from '../UserRepositories/UserRepositories.vue'
 import { ItemType, iconsByType } from '../Item/types'
@@ -11,6 +12,7 @@ import type { CatalogSectionProps, CatalogSectionEmits } from './types'
 import { ref } from 'vue'
 import { nsmp } from '../../services/nsmp.ts'
 
+const filterOpen = ref(false)
 const buildIn = ref<boolean>(nsmp.installation.isEmbedded())
 const canDetectInstalled = !import.meta.env.DEV && buildIn.value
 
@@ -27,6 +29,8 @@ const props = withDefaults(defineProps<CatalogSectionProps>(), {
 const {
   tableView,
   selectedType,
+  activeFilter,
+  filterCriteria,
   typeOptions,
   filteredItems,
   selectedItem,
@@ -60,10 +64,21 @@ defineEmits<CatalogSectionEmits>()
         :aria-pressed="tableView"
         @click="tableView = !tableView"
       >Вид отображения</Button>
+      <Button
+        size="small"
+        :icon="FilterIcon"
+        class="filter-toggle active" 
+        :aria-expanded="filterOpen"
+        :aria-pressed="filterOpen"
+        @click="filterOpen = !filterOpen"
+      >
+        Фильтрация
+      </Button>
       <UserRepositories
         v-if="canDetectInstalled && showUserRepositories"
       />
     </div>
+    <FilterPanel v-model="activeFilter" v-model:open="filterOpen" :criteria="filterCriteria" />
     <p v-if="!available">{{ unavailableMessage }}</p>
     <div v-else-if="loading" class="loading" role="status" aria-label="Загрузка">
       <Spin />
@@ -73,7 +88,7 @@ defineEmits<CatalogSectionEmits>()
       <button type="button" @click="$emit('retry')">Повторить загрузку</button>
     </div>
     <p v-else-if="!items.length">{{ emptyMessage }}</p>
-    <p v-else-if="!filteredItems.length">Нет элементов выбранного типа.</p>
+    <p v-else-if="!filteredItems.length">Нет пакетов, соответствующих выбранным фильтрам.</p>
     <Table
       v-else-if="tableView"
       :columns="columns"

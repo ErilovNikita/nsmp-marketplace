@@ -106,3 +106,9 @@
 div.section {
   padding: 15px;
 }
+
+/* The library uses these variables in its !important background rules. */
+.filter-toggle[aria-pressed="true"] {
+  background: var(--library-button-default-active-bg)!important;
+  color: var(--library-button-default-active-color)!important;
+}

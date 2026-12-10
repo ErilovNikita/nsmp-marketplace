@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
 import { ItemType } from '../Item/types'
+import type { FilterCriterion, FilterValue } from '../FilterPanel/types'
 import { getItemStatus } from '../Item/status'
 import type { ItemProps } from '../Item'
 import type { CatalogSectionProps } from './types'
@@ -13,9 +14,26 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     { label: 'Все типы', value: '' },
     ...props.filterTypes.map(type => ({ label: type, value: type })),
   ])
-  const filteredItems = computed(() => props.showTypeFilter && selectedType.value && props.filterTypes.includes(selectedType.value)
-    ? props.items.filter(entry => entry.item.type === selectedType.value)
-    : props.items)
+  const activeFilter = ref<FilterValue>()
+  const filterCriteria = computed<FilterCriterion[]>(() => [{
+    value: 'tags',
+    label: 'Теги',
+    operators: [
+      { value: 'contains', label: 'содержит' },
+      { value: 'notContains', label: 'не содержит' },
+    ],
+    options: [...new Set(props.items.flatMap(entry => entry.item.metadata.tags ?? []))]
+      .sort((left, right) => left.localeCompare(right, 'ru'))
+      .map(tag => ({ label: tag, value: tag })),
+  }])
+  const filteredItems = computed(() => props.items.filter(entry => {
+    const matchesType = !props.showTypeFilter || !selectedType.value || !props.filterTypes.includes(selectedType.value)
+      || entry.item.type === selectedType.value
+    const filter = activeFilter.value
+    const hasTag = entry.item.metadata.tags?.some(tag => tag === filter?.value) ?? false
+    const matchesTags = !filter || (filter.operator === 'notContains' ? !hasTag : hasTag)
+    return matchesType && matchesTags
+  }))
   const selectedItem = ref<ItemProps>()
   const detailsOpen = ref(false)
   const selectedRows = ref<TableRecord[]>([])
@@ -130,6 +148,8 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
   return {
     tableView,
     selectedType,
+    activeFilter,
+    filterCriteria,
     typeOptions,
     filteredItems,
     selectedItem,
