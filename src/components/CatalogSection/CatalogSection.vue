@@ -37,7 +37,7 @@ const {
   detailsOpen,
   selectedRows,
   selectedRepositoryUrl,
-  feedback,
+  openRepository,
   clarifyCompatibility,
   columns,
   rows,
@@ -110,13 +110,19 @@ defineEmits<CatalogSectionEmits>()
     >
       <template #selectedObjectsActions>
         <Button
+          v-if="selectedRows.length === 1"
           type="text"
           :disabled="!selectedRepositoryUrl"
-          @click="feedback"
+          @click="openRepository"
+        >Открыть репозиторий</Button>
+        <Button
+          type="text"
+          v-if="selectedRows.length === 1"
+          @click="openRepository"
         >Обратная связь</Button>
         <Button
           type="text"
-          :disabled="selectedRows.length !== 1"
+          v-if="selectedRows.length === 1"
           @click="clarifyCompatibility"
         >Уточнить совместимость</Button>
       </template>

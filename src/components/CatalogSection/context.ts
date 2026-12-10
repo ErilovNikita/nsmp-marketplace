@@ -51,7 +51,7 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     }
   })
 
-  function feedback() {
+  function openRepository() {
     if (selectedRepositoryUrl.value) {
       window.open(selectedRepositoryUrl.value, '_blank', 'noopener,noreferrer')
     }
@@ -157,7 +157,7 @@ export function useCatalogSectionContext(props: Readonly<Required<CatalogSection
     detailsOpen,
     selectedRows,
     selectedRepositoryUrl,
-    feedback,
+    openRepository,
     clarifyCompatibility,
     columns,
     rows,
