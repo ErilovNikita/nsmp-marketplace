@@ -114,3 +114,18 @@ div.section {
 }
 
 .table-status--error { --status-color: var(--ant-color-error, #ff4d4f); }
+
+.table-author {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.table-author :deep(svg) {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  fill: currentColor;
+}
